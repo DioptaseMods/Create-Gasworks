@@ -13,12 +13,16 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 
-@Mod(Gasworks.MODID)
+@Mod(Gasworks.MOD_ID)
 public class Gasworks {
-    public static final String MODID = "create_gasworks";
+    public static final String MOD_ID = "create_gasworks";
     public static final Logger LOGGER = LogUtils.getLogger();
 
+    public static final GasworksRegistrate REGISTRATE = GasworksRegistrate.create(MOD_ID);
+
     public Gasworks(IEventBus modEventBus, ModContainer modContainer) {
+        REGISTRATE.registerEventListeners(modEventBus);
+
         modEventBus.addListener(this::commonSetup);
         // Register ourselves for server and other game events we are interested in.
         // Note that this is necessary if and only if we want *this* class (ExampleMod) to respond directly to events.
