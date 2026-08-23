@@ -1,5 +1,7 @@
 package org.dioptase.gasworks;
 
+import org.dioptase.gasworks.registry.GasworksBlocks;
+import org.dioptase.gasworks.registry.GasworksItems;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -24,23 +26,23 @@ public class Gasworks {
         REGISTRATE.registerEventListeners(modEventBus);
 
         modEventBus.addListener(this::commonSetup);
+
+        GasworksBlocks.init();
+        GasworksItems.init();
+
         // Register ourselves for server and other game events we are interested in.
         // Note that this is necessary if and only if we want *this* class (ExampleMod) to respond directly to events.
         // Do not add this line if there are no @SubscribeEvent-annotated functions in this class, like onServerStarting() below.
         NeoForge.EVENT_BUS.register(this);
-
-        // Register our mod's ModConfigSpec so that FML can create and load the config file for us
         modContainer.registerConfig(ModConfig.Type.COMMON, GasworksConfig.SPEC);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
         LOGGER.info("HELLO FROM COMMON SETUP");
-        }
+    }
 
-    // You can use SubscribeEvent and let the Event Bus discover methods to call
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event) {
-        // Do something when the server starts
         LOGGER.info("HELLO from server starting");
     }
 }

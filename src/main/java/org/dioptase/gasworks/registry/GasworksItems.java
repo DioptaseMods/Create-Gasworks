@@ -5,7 +5,10 @@ import net.minecraft.world.item.Item;
 
 import static org.dioptase.gasworks.Gasworks.REGISTRATE;
 
+@SuppressWarnings("unused")
 public class GasworksItems {
+    public static ItemEntry<Item> CARBON_BRICK = REGISTRATE.item("carbon_brick", Item::new)
+            .register();
 
     public static void init() {}
 }
