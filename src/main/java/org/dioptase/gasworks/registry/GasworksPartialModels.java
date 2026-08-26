@@ -12,7 +12,7 @@ import java.util.Map;
 
 public class GasworksPartialModels {
 
-    public static final PartialModel GAS_DUCT_CASING = block("gas_duct/casing");
+    public static final PartialModel GAS_DUCT_CASING = block("industrial_iron_duct/casing");
 
     public static final Map<ComponentPartials, Map<Direction, PartialModel>> GAS_DUCT_ATTACHMENTS =
             new EnumMap<>(ComponentPartials.class);
@@ -22,7 +22,7 @@ public class GasworksPartialModels {
             Map<Direction, PartialModel> map = new EnumMap<>(Direction.class);
             for (Direction d : Iterate.directions) {
                 String asId = Lang.asId(type.name());
-                map.put(d, block("gas_duct/" + asId + "/" + Lang.asId(d.getSerializedName())));
+                map.put(d, block("industrial_iron_duct/" + asId + "/" + Lang.asId(d.getSerializedName())));
             }
             GAS_DUCT_ATTACHMENTS.put(type, map);
         }

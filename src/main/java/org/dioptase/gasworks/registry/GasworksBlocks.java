@@ -1,5 +1,6 @@
 package org.dioptase.gasworks.registry;
 
+import com.simibubi.create.Create;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.tterrag.registrate.util.entry.BlockEntry;
@@ -34,11 +35,11 @@ public class GasworksBlocks {
             .simpleItem()
             .register();
 
-    public static final BlockEntry<GasDuctBlock> GAS_DUCT = REGISTRATE.block("gas_duct", GasDuctBlock::new)
+    public static final BlockEntry<GasDuctBlock> INDUSTRIAL_IRON_DUCT = REGISTRATE.block("industrial_iron_duct", GasDuctBlock::new)
             .initialProperties(SharedProperties::netheriteMetal)
             .properties(p -> p.forceSolidOff())
             .transform(pickaxeOnly())
-            .blockstate(BlockStateGen.duct())
+            .blockstate(BlockStateGen.duct(Create.asResource("block/industrial_iron_block_top")))
             .onRegister(CreateRegistrate.blockModel(() -> GasDuctAttachmentModel::withAO))
             .item()
             .transform(customItemModel())

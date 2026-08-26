@@ -423,7 +423,7 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
 
     @Override
     public BlockEntityType<? extends GasDuctBlockEntity> getBlockEntityType() {
-        return GasworksBlockEntityTypes.GAS_DUCT.get();
+        return GasworksBlockEntityTypes.INDUSTRIAL_IRON_DUCT.get();
     }
 
     @Override
