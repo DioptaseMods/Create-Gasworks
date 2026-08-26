@@ -1,4 +1,4 @@
-package org.dioptase.gasworks.content.logistics.gas.pipe;
+package org.dioptase.gasworks.content.logistics.gas.duct;
 
 import com.simibubi.create.content.decoration.bracket.BracketedBlockEntityBehaviour;
 import com.simibubi.create.content.fluids.FluidTransportBehaviour.AttachmentTypes;

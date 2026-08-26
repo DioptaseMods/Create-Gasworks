@@ -2,6 +2,7 @@ package org.dioptase.gasworks.foundation.data;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.simibubi.create.Create;
 import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
@@ -16,7 +17,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder;
 import org.apache.commons.lang3.tuple.Pair;
-import org.dioptase.gasworks.content.logistics.gas.pipe.GasDuctBlock;
+import org.dioptase.gasworks.content.logistics.gas.duct.GasDuctBlock;
 
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -72,7 +73,7 @@ public class BlockStateGen {
                             .withExistingParent(modelName, parent)
                             .texture("0", p.modLoc("block/ducts_connected"))
                             .texture("1", p.modLoc("block/ducts_connected"))
-                            .texture("particle", p.modLoc("block/gas_duct"))
+                            .texture("particle", Create.asResource("block/industrial_iron_block_top"))
                             .element()
                             // 10-pixel pipe bounds: centered from 3 to 13
                             .from(3, 3, 3)

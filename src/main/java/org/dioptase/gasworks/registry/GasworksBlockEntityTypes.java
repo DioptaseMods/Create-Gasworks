@@ -1,7 +1,7 @@
 package org.dioptase.gasworks.registry;
 
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
-import org.dioptase.gasworks.content.logistics.gas.pipe.GasDuctBlockEntity;
+import org.dioptase.gasworks.content.logistics.gas.duct.GasDuctBlockEntity;
 
 import static org.dioptase.gasworks.Gasworks.REGISTRATE;
 

@@ -37,6 +37,6 @@
   "textures": {
     "0": "create_gasworks:block/ducts_connected",
     "1": "create_gasworks:block/ducts_connected",
-    "particle": "create_gasworks:block/gas_duct"
+    "particle": "create:block/industrial_iron_block_top"
   }
 }

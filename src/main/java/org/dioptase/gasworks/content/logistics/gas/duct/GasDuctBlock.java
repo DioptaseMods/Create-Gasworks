@@ -1,4 +1,4 @@
-package org.dioptase.gasworks.content.logistics.gas.pipe;
+package org.dioptase.gasworks.content.logistics.gas.duct;
 
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.api.contraption.transformable.TransformableBlock;

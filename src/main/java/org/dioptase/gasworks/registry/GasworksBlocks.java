@@ -7,8 +7,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
-import org.dioptase.gasworks.content.logistics.gas.pipe.GasDuctAttachmentModel;
-import org.dioptase.gasworks.content.logistics.gas.pipe.GasDuctBlock;
+import org.dioptase.gasworks.content.logistics.gas.duct.GasDuctAttachmentModel;
+import org.dioptase.gasworks.content.logistics.gas.duct.GasDuctBlock;
 import org.dioptase.gasworks.foundation.data.BlockStateGen;
 
 import static com.simibubi.create.foundation.data.ModelGen.customItemModel;

@@ -1,4 +1,4 @@
-package org.dioptase.gasworks.content.logistics.gas.pipe;
+package org.dioptase.gasworks.content.logistics.gas.duct;
 
 import org.jetbrains.annotations.NotNull;
 import org.valkyrienskies.kelvin.api.DuctNodePos;
