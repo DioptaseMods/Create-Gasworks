@@ -1,6 +1,7 @@
 {
   "block.create_gasworks.carbon_bricks": "Carbon Bricks",
   "block.create_gasworks.fire_bricks": "Fire Bricks",
+  "block.create_gasworks.gas_duct": "Gas Duct",
   "item.create_gasworks.carbon_brick": "Carbon Brick",
   "item.create_gasworks.fire_brick": "Fire Brick"
 }

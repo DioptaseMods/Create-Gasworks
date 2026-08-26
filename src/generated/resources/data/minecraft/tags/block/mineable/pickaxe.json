@@ -1,6 +1,7 @@
 {
   "values": [
     "create_gasworks:carbon_bricks",
-    "create_gasworks:fire_bricks"
+    "create_gasworks:fire_bricks",
+    "create_gasworks:gas_duct"
   ]
 }

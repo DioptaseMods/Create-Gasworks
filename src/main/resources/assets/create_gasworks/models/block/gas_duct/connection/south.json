@@ -4,19 +4,19 @@
 	"texture_size": [32, 32],
 	"textures": {
 		"0": "create_gasworks:block/gas_duct",
-		"particle": "create_gasworks:block/gas_duct"
+		"particle": "create:block/industrial_iron_block"
 	},
 	"elements": [
 		{
 			"name": "connection_south",
-			"from": [3, 3, 12],
+			"from": [3, 3, 13],
 			"to": [13, 13, 16],
 			"rotation": {"angle": 0, "axis": "y", "origin": [0, 8, 0]},
 			"faces": {
-				"east": {"uv": [5, 14, 10, 16], "rotation": 90, "texture": "#0"},
-				"west": {"uv": [5, 16, 10, 14], "rotation": 90, "texture": "#0"},
-				"up": {"uv": [5, 16, 10, 14], "rotation": 180, "texture": "#0"},
-				"down": {"uv": [5, 14, 10, 16], "rotation": 180, "texture": "#0"}
+				"east": {"uv": [5, 14.5, 10, 16], "rotation": 90, "texture": "#0"},
+				"west": {"uv": [5, 16, 10, 14.5], "rotation": 90, "texture": "#0"},
+				"up": {"uv": [5, 16, 10, 14.5], "rotation": 180, "texture": "#0"},
+				"down": {"uv": [5, 14.5, 10, 16], "rotation": 180, "texture": "#0"}
 			}
 		}
 	]

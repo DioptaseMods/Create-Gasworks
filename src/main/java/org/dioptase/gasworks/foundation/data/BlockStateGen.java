@@ -2,7 +2,6 @@ package org.dioptase.gasworks.foundation.data;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
 import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
@@ -12,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder;
@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 public class BlockStateGen {
-    public static <P extends GasDuctBlock> NonNullBiConsumer<DataGenContext<Block, P>, RegistrateBlockstateProvider> pipe() {
+    public static <P extends GasDuctBlock> NonNullBiConsumer<DataGenContext<Block, P>, RegistrateBlockstateProvider> duct() {
         return (c, p) -> {
             String path = "block/" + c.getName();
 
@@ -70,6 +70,9 @@ public class BlockStateGen {
                     String modelName = path + "/" + s + "_" + axis.getSerializedName();
                     coreModels.put(key, p.models()
                             .withExistingParent(modelName, parent)
+                            .texture("0", p.modLoc("block/ducts_connected"))
+                            .texture("1", p.modLoc("block/ducts_connected"))
+                            .texture("particle", p.modLoc("block/gas_duct"))
                             .element()
                             // 10-pixel pipe bounds: centered from 3 to 13
                             .from(3, 3, 3)
@@ -120,7 +123,7 @@ public class BlockStateGen {
     private static void putPart(Map<Pair<String, Axis>, ModelFile> coreModels, MultiPartBlockStateBuilder builder,
                                 Axis axis, String s, boolean up, boolean down, boolean left, boolean right) {
         Direction positiveAxis = Direction.get(Direction.AxisDirection.POSITIVE, axis);
-        Map<Direction, BooleanProperty> propertyMap = FluidPipeBlock.PROPERTY_BY_DIRECTION;
+        Map<Direction, BooleanProperty> propertyMap = PipeBlock.PROPERTY_BY_DIRECTION;
 
         Direction upD = Pointing.UP.getCombinedDirection(positiveAxis);
         Direction leftD = Pointing.LEFT.getCombinedDirection(positiveAxis);

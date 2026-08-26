@@ -1,19 +1,24 @@
 package org.dioptase.gasworks.registry;
 
+import com.simibubi.create.foundation.data.CreateRegistrate;
+import com.simibubi.create.foundation.data.SharedProperties;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
+import org.dioptase.gasworks.content.logistics.gas.pipe.GasDuctAttachmentModel;
+import org.dioptase.gasworks.content.logistics.gas.pipe.GasDuctBlock;
+import org.dioptase.gasworks.foundation.data.BlockStateGen;
 
-import static com.simibubi.create.foundation.data.TagGen.axeOrPickaxe;
+import static com.simibubi.create.foundation.data.ModelGen.customItemModel;
 import static com.simibubi.create.foundation.data.TagGen.pickaxeOnly;
 import static org.dioptase.gasworks.Gasworks.REGISTRATE;
 
 @SuppressWarnings("unused")
 public class GasworksBlocks {
 
-    public static BlockEntry<Block> CARBON_BRICKS = REGISTRATE.block("carbon_bricks", Block::new)
+    public static final BlockEntry<Block> CARBON_BRICKS = REGISTRATE.block("carbon_bricks", Block::new)
             .initialProperties(() -> Blocks.BRICKS)
             .properties(p -> p.sound(SoundType.POLISHED_DEEPSLATE)
                     .mapColor(MapColor.COLOR_GRAY))
@@ -21,12 +26,22 @@ public class GasworksBlocks {
             .simpleItem()
             .register();
 
-    public static BlockEntry<Block> FIRE_BRICKS = REGISTRATE.block("fire_bricks", Block::new)
+    public static final BlockEntry<Block> FIRE_BRICKS = REGISTRATE.block("fire_bricks", Block::new)
             .initialProperties(() -> Blocks.BRICKS)
             .properties(p -> p.sound(SoundType.ANCIENT_DEBRIS)
                     .mapColor(MapColor.TERRACOTTA_GRAY))
             .transform(pickaxeOnly())
             .simpleItem()
+            .register();
+
+    public static final BlockEntry<GasDuctBlock> GAS_DUCT = REGISTRATE.block("gas_duct", GasDuctBlock::new)
+            .initialProperties(SharedProperties::netheriteMetal)
+            .properties(p -> p.forceSolidOff())
+            .transform(pickaxeOnly())
+            .blockstate(BlockStateGen.duct())
+            .onRegister(CreateRegistrate.blockModel(() -> GasDuctAttachmentModel::withAO))
+            .item()
+            .transform(customItemModel())
             .register();
 
     public static void init() {}

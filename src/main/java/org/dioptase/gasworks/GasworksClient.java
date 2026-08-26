@@ -9,6 +9,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import org.dioptase.gasworks.registry.GasworksPartialModels;
 
 // This class will not load on dedicated servers. Accessing client side code from here is safe.
 @Mod(value = Gasworks.MOD_ID, dist = Dist.CLIENT)
@@ -24,7 +25,7 @@ public class GasworksClient {
 
     @SubscribeEvent
     static void onClientSetup(FMLClientSetupEvent event) {
-        // Some client setup code
+        GasworksPartialModels.init();
         Gasworks.LOGGER.info("HELLO FROM CLIENT SETUP");
         Gasworks.LOGGER.info("MINECRAFT NAME >> {}", Minecraft.getInstance().getUser().getName());
     }
