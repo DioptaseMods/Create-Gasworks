@@ -12,8 +12,8 @@ import org.valkyrienskies.kelvin.util.INodeBlockEntity;
 
 import java.util.List;
 
-public class GasPipeBlockEntity extends SmartBlockEntity implements INodeBlockEntity {
-    public GasPipeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+public class GasDuctBlockEntity extends SmartBlockEntity implements INodeBlockEntity {
+    public GasDuctBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
     }
 

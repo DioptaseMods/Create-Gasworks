@@ -1,12 +1,13 @@
 package org.dioptase.gasworks.content.logistics.gas.pipe;
 
+import com.mojang.serialization.MapCodec;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -15,18 +16,18 @@ import org.valkyrienskies.kelvin.api.DuctNode;
 import org.valkyrienskies.kelvin.api.DuctNodePos;
 import org.valkyrienskies.kelvin.util.INodeBlock;
 
-public class GasPipeBlock extends Block implements INodeBlock, IBE<GasPipeBlockEntity>, SimpleWaterloggedBlock, IWrenchable {
-    public GasPipeBlock(Properties properties) {
-        super(properties);
+public class GasDuctBlock extends PipeBlock implements INodeBlock, IBE<GasDuctBlockEntity>, SimpleWaterloggedBlock, IWrenchable {
+    public GasDuctBlock(Properties properties) {
+        super(5/16f, properties);
     }
 
     @Override
-    public Class<GasPipeBlockEntity> getBlockEntityClass() {
-        return GasPipeBlockEntity.class;
+    public Class<GasDuctBlockEntity> getBlockEntityClass() {
+        return GasDuctBlockEntity.class;
     }
 
     @Override
-    public BlockEntityType<? extends GasPipeBlockEntity> getBlockEntityType() {
+    public BlockEntityType<? extends GasDuctBlockEntity> getBlockEntityType() {
         return null;
     }
 
@@ -58,5 +59,10 @@ public class GasPipeBlock extends Block implements INodeBlock, IBE<GasPipeBlockE
     @Override
     public boolean canConnectTo(@NotNull BlockPos blockPos, @NotNull BlockPos blockPos1, @NotNull Direction direction, @NotNull BlockGetter blockGetter) {
         return false;
+    }
+
+    @Override
+    protected MapCodec<? extends PipeBlock> codec() {
+        return null;
     }
 }
