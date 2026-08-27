@@ -4,6 +4,7 @@ import com.simibubi.create.Create;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.tterrag.registrate.util.entry.BlockEntry;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
@@ -35,7 +36,27 @@ public class GasworksBlocks {
             .simpleItem()
             .register();
 
-    public static final BlockEntry<GasDuctBlock> INDUSTRIAL_IRON_DUCT = REGISTRATE.block("industrial_iron_duct", GasDuctBlock::new)
+    public static final BlockEntry<GasDuctBlock> INDUSTRIAL_IRON_DUCT = REGISTRATE.block("industrial_iron_duct", GasDuctBlock::industrialIron)
+            .initialProperties(SharedProperties::netheriteMetal)
+            .properties(p -> p.forceSolidOff())
+            .transform(pickaxeOnly())
+            .blockstate(BlockStateGen.duct(Create.asResource("block/industrial_iron_block_top")))
+            .onRegister(CreateRegistrate.blockModel(() -> GasDuctAttachmentModel::withAO))
+            .item()
+            .transform(customItemModel())
+            .register();
+
+    public static final BlockEntry<GasDuctBlock> COPPER_DUCT = REGISTRATE.block("copper_duct", GasDuctBlock::copper)
+            .initialProperties(SharedProperties::copperMetal)
+            .properties(p -> p.forceSolidOff())
+            .transform(pickaxeOnly())
+            .blockstate(BlockStateGen.duct(ResourceLocation.withDefaultNamespace("block/copper_block")))
+            .onRegister(CreateRegistrate.blockModel(() -> GasDuctAttachmentModel::withAO))
+            .item()
+            .transform(customItemModel())
+            .register();
+
+    public static final BlockEntry<GasDuctBlock> STEEL_DUCT = REGISTRATE.block("steel_duct", GasDuctBlock::steel)
             .initialProperties(SharedProperties::netheriteMetal)
             .properties(p -> p.forceSolidOff())
             .transform(pickaxeOnly())

@@ -45,6 +45,13 @@ public class GasDuctAttachmentModel extends BakedModelWrapperWithData {
         this.ao = ao;
     }
 
+    private DuctTier getTier(BlockState state) {
+        if (state.getBlock() instanceof GasDuctBlock ductBlock) {
+            return ductBlock.getTier();
+        }
+        return DuctTier.INDUSTRIAL_IRON;
+    }
+
     @Override
     protected ModelData.Builder gatherModelData(Builder builder, BlockAndTintGetter world, BlockPos pos, BlockState state,
                                                 ModelData blockEntityData) {
@@ -63,16 +70,18 @@ public class GasDuctAttachmentModel extends BakedModelWrapperWithData {
     @Override
     public ChunkRenderTypeSet getRenderTypes(@NotNull BlockState state, @NotNull RandomSource rand, @NotNull ModelData data) {
         List<ChunkRenderTypeSet> set = new ArrayList<>();
+        DuctTier tier = getTier(state);
 
         set.add(super.getRenderTypes(state, rand, data));
-        set.add(GasworksPartialModels.GAS_DUCT_CASING.get().getRenderTypes(state, rand, data));
+        set.add(GasworksPartialModels.GAS_DUCT_CASINGS.get(tier).get().getRenderTypes(state, rand, data));
 
         if (data.has(DUCT_PROPERTY)) {
             PipeModelData pipeData = data.get(DUCT_PROPERTY);
             for (Direction d : Iterate.directions) {
                 AttachmentTypes type = pipeData.getAttachment(d);
                 for (ComponentPartials partial : type.partials) {
-                    ChunkRenderTypeSet attachmentRenderTypeSet = GasworksPartialModels.GAS_DUCT_ATTACHMENTS.get(partial).get(d)
+                    ChunkRenderTypeSet attachmentRenderTypeSet = GasworksPartialModels.GAS_DUCT_ATTACHMENTS.get(tier)
+                            .get(partial).get(d)
                             .get().getRenderTypes(state, rand, data);
                     set.add(attachmentRenderTypeSet);
                 }
@@ -112,17 +121,20 @@ public class GasDuctAttachmentModel extends BakedModelWrapperWithData {
         BakedModel bracket = pipeData.getBracket();
         if (bracket != null)
             quads.addAll(bracket.getQuads(state, side, rand, data, renderType));
+
+        DuctTier tier = getTier(state);
         for (Direction d : Iterate.directions) {
             AttachmentTypes type = pipeData.getAttachment(d);
             for (ComponentPartials partial : type.partials) {
-                quads.addAll(GasworksPartialModels.GAS_DUCT_ATTACHMENTS.get(partial)
+                quads.addAll(GasworksPartialModels.GAS_DUCT_ATTACHMENTS.get(tier)
+                        .get(partial)
                         .get(d)
                         .get()
                         .getQuads(state, side, rand, data, renderType));
             }
         }
         if (pipeData.isEncased())
-            quads.addAll(GasworksPartialModels.GAS_DUCT_CASING.get()
+            quads.addAll(GasworksPartialModels.GAS_DUCT_CASINGS.get(tier).get()
                     .getQuads(state, side, rand, data, renderType));
     }
 

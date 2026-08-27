@@ -6,25 +6,34 @@ import net.createmod.catnip.data.Iterate;
 import net.createmod.catnip.lang.Lang;
 import net.minecraft.core.Direction;
 import org.dioptase.gasworks.Gasworks;
+import org.dioptase.gasworks.content.logistics.gas.duct.DuctTier;
 
 import java.util.EnumMap;
 import java.util.Map;
 
 public class GasworksPartialModels {
 
-    public static final PartialModel GAS_DUCT_CASING = block("industrial_iron_duct/casing");
+    public static final Map<DuctTier, PartialModel> GAS_DUCT_CASINGS =
+            new EnumMap<>(DuctTier.class);
 
-    public static final Map<ComponentPartials, Map<Direction, PartialModel>> GAS_DUCT_ATTACHMENTS =
-            new EnumMap<>(ComponentPartials.class);
+    public static final Map<DuctTier, Map<ComponentPartials, Map<Direction, PartialModel>>> GAS_DUCT_ATTACHMENTS =
+            new EnumMap<>(DuctTier.class);
 
     static {
-        for (ComponentPartials type : ComponentPartials.values()) {
-            Map<Direction, PartialModel> map = new EnumMap<>(Direction.class);
-            for (Direction d : Iterate.directions) {
-                String asId = Lang.asId(type.name());
-                map.put(d, block("industrial_iron_duct/" + asId + "/" + Lang.asId(d.getSerializedName())));
+        for (DuctTier tier : DuctTier.values()) {
+            String prefix = tier.getSerializedName() + "_duct";
+            GAS_DUCT_CASINGS.put(tier, block(prefix + "/casing"));
+
+            Map<ComponentPartials, Map<Direction, PartialModel>> tierMap = new EnumMap<>(ComponentPartials.class);
+            for (ComponentPartials type : ComponentPartials.values()) {
+                Map<Direction, PartialModel> map = new EnumMap<>(Direction.class);
+                for (Direction d : Iterate.directions) {
+                    String asId = Lang.asId(type.name());
+                    map.put(d, block(prefix + "/" + asId + "/" + Lang.asId(d.getSerializedName())));
+                }
+                tierMap.put(type, map);
             }
-            GAS_DUCT_ATTACHMENTS.put(type, map);
+            GAS_DUCT_ATTACHMENTS.put(tier, tierMap);
         }
     }
 

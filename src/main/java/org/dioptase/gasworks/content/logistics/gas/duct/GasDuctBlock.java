@@ -1,6 +1,7 @@
 package org.dioptase.gasworks.content.logistics.gas.duct;
 
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.simibubi.create.api.contraption.transformable.TransformableBlock;
 import com.simibubi.create.content.contraptions.StructureTransform;
 import com.simibubi.create.content.decoration.bracket.BracketedBlockEntityBehaviour;
@@ -61,7 +62,12 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
         IBE<GasDuctBlockEntity>, EncasableBlock, TransformableBlock, INodeBlock {
 
     private static final VoxelShape OCCLUSION_BOX = Block.box(3, 3, 3, 13, 13, 13);
-    public static final MapCodec<GasDuctBlock> CODEC = simpleCodec(GasDuctBlock::new);
+    public static final MapCodec<GasDuctBlock> CODEC = RecordCodecBuilder.mapCodec(builder ->
+            builder.group(
+                    DuctTier.CODEC.fieldOf("tier").forGetter(GasDuctBlock::getTier),
+                    propertiesCodec()
+            ).apply(builder, GasDuctBlock::new)
+    );
 
     protected final DuctTier tier;
 
@@ -71,8 +77,18 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
         this.registerDefaultState(super.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, false));
     }
 
-    public GasDuctBlock(Properties properties) {
-        this(DuctTier.INDUSTRIAL_IRON, properties);
+    public static GasDuctBlock copper(Properties properties) {
+        return new GasDuctBlock(DuctTier.COPPER, properties);
+    }
+    public static GasDuctBlock industrialIron(Properties properties) {
+        return new GasDuctBlock(DuctTier.INDUSTRIAL_IRON, properties);
+    }
+    public static GasDuctBlock steel(Properties properties) {
+        return new GasDuctBlock(DuctTier.STEEL, properties);
+    }
+
+    public DuctTier getTier() {
+        return this.tier;
     }
 
     @Override
@@ -191,11 +207,11 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
     }
 
     @Nullable
-    private Direction validateNeighbourChange(BlockState state, Level world, BlockPos pos, Block powerBlock,
+    private Direction validateNeighbourChange(BlockState state, Level world, BlockPos pos, Block otherBlock,
                                               BlockPos neighborPos, boolean isMoving) {
         if (world.isClientSide)
             return null;
-        if (otherBlockIsDuct(powerBlock))
+        if (otherBlockIsDuct(otherBlock))
             return null;
         if (getStraightPipeAxis(state) == null)
             return null;
@@ -423,7 +439,7 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
 
     @Override
     public BlockEntityType<? extends GasDuctBlockEntity> getBlockEntityType() {
-        return GasworksBlockEntityTypes.INDUSTRIAL_IRON_DUCT.get();
+        return GasworksBlockEntityTypes.GAS_DUCT.get();
     }
 
     @Override
