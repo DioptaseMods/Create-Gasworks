@@ -13,6 +13,7 @@ import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import org.dioptase.gasworks.registry.GasworksBlockEntityTypes;
 import org.dioptase.gasworks.registry.GasworksBlocks;
 import org.dioptase.gasworks.registry.GasworksItems;
+import org.dioptase.gasworks.registry.GasworksSpriteShifts;
 import org.slf4j.Logger;
 
 @Mod(Gasworks.MOD_ID)
@@ -30,11 +31,11 @@ public class Gasworks {
         GasworksBlocks.init();
         GasworksBlockEntityTypes.init();
         GasworksItems.init();
+        GasworksSpriteShifts.init();
 
         // Register ourselves for server and other game events we are interested in.
         // Note that this is necessary if and only if we want *this* class (ExampleMod) to respond directly to events.
-        // Do not add this line if there are no @SubscribeEvent-annotated functions in this class, like onServerStarting() below.
-        NeoForge.EVENT_BUS.register(this);
+        // Do not add this line if there are no @SubscribeEvent-annotated functions in this class, like onServerStarting() below.\n        NeoForge.EVENT_BUS.register(this);
         modContainer.registerConfig(ModConfig.Type.COMMON, GasworksConfig.SPEC);
     }
 

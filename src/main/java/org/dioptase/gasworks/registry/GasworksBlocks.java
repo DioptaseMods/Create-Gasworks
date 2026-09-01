@@ -1,6 +1,8 @@
 package org.dioptase.gasworks.registry;
 
 import com.simibubi.create.Create;
+import com.simibubi.create.content.decoration.encasing.CasingBlock;
+import com.simibubi.create.content.decoration.encasing.EncasedCTBehaviour;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.tterrag.registrate.util.entry.BlockEntry;
@@ -13,6 +15,8 @@ import org.dioptase.gasworks.content.logistics.gas.duct.GasDuctAttachmentModel;
 import org.dioptase.gasworks.content.logistics.gas.duct.GasDuctBlock;
 import org.dioptase.gasworks.foundation.data.BlockStateGen;
 
+import static com.simibubi.create.foundation.data.CreateRegistrate.casingConnectivity;
+import static com.simibubi.create.foundation.data.CreateRegistrate.connectedTextures;
 import static com.simibubi.create.foundation.data.ModelGen.customItemModel;
 import static com.simibubi.create.foundation.data.TagGen.pickaxeOnly;
 import static org.dioptase.gasworks.Gasworks.REGISTRATE;
@@ -33,6 +37,15 @@ public class GasworksBlocks {
             .properties(p -> p.sound(SoundType.ANCIENT_DEBRIS)
                     .mapColor(MapColor.TERRACOTTA_GRAY))
             .transform(pickaxeOnly())
+            .simpleItem()
+            .register();
+
+    public static final BlockEntry<CasingBlock> STEEL_CASING = REGISTRATE.block("steel_casing", CasingBlock::new)
+            .initialProperties(SharedProperties::netheriteMetal)
+            .properties(p -> p.mapColor(MapColor.COLOR_LIGHT_GRAY))
+            .transform(pickaxeOnly())
+            .onRegister(connectedTextures(() -> new EncasedCTBehaviour(GasworksPartialModels.STEEL_CASING)))
+            .onRegister(casingConnectivity((block, cc) -> cc.makeCasing(block, GasworksPartialModels.STEEL_CASING)))
             .simpleItem()
             .register();
 
@@ -65,6 +78,5 @@ public class GasworksBlocks {
             .item()
             .transform(customItemModel())
             .register();
-
     public static void init() {}
 }

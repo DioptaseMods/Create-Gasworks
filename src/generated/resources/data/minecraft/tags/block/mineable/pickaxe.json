@@ -2,6 +2,7 @@
   "values": [
     "create_gasworks:carbon_bricks",
     "create_gasworks:fire_bricks",
+    "create_gasworks:steel_casing",
     "create_gasworks:industrial_iron_duct",
     "create_gasworks:copper_duct",
     "create_gasworks:steel_duct"
