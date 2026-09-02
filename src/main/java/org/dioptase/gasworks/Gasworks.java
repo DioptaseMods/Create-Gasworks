@@ -10,10 +10,7 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
-import org.dioptase.gasworks.registry.GasworksBlockEntityTypes;
-import org.dioptase.gasworks.registry.GasworksBlocks;
-import org.dioptase.gasworks.registry.GasworksItems;
-import org.dioptase.gasworks.registry.GasworksSpriteShifts;
+import org.dioptase.gasworks.registry.*;
 import org.slf4j.Logger;
 
 @Mod(Gasworks.MOD_ID)
@@ -27,11 +24,13 @@ public class Gasworks {
         REGISTRATE.registerEventListeners(modEventBus);
 
         modEventBus.addListener(this::commonSetup);
+        modEventBus.addListener(GasworksCreativeModeTabs::addCreative);
 
         GasworksBlocks.init();
         GasworksBlockEntityTypes.init();
         GasworksItems.init();
         GasworksSpriteShifts.init();
+        GasworksCreativeModeTabs.register(modEventBus);
 
         // Register ourselves for server and other game events we are interested in.
         // Note that this is necessary if and only if we want *this* class (ExampleMod) to respond directly to events.

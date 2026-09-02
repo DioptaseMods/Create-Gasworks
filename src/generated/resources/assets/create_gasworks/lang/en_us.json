@@ -6,5 +6,6 @@
   "block.create_gasworks.steel_casing": "Steel Casing",
   "block.create_gasworks.steel_duct": "Steel Duct",
   "item.create_gasworks.carbon_brick": "Carbon Brick",
-  "item.create_gasworks.fire_brick": "Fire Brick"
+  "item.create_gasworks.fire_brick": "Fire Brick",
+  "item.create_gasworks.steel_ingot": "Steel Ingot"
 }

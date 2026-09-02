@@ -11,6 +11,8 @@ public class GasworksItems {
             .register();
     public static ItemEntry<Item> FIRE_BRICK = REGISTRATE.item("fire_brick", Item::new)
             .register();
+    public static ItemEntry<Item> STEEL_INGOT = REGISTRATE.item("steel_ingot", Item::new)
+            .register();
 
     public static void init() {}
 }
