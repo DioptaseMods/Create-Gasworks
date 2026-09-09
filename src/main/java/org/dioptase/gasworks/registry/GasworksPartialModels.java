@@ -23,8 +23,6 @@ public class GasworksPartialModels {
     public static final Map<DuctTier, Map<ComponentPartials, Map<Direction, PartialModel>>> GAS_DUCT_ATTACHMENTS =
             new EnumMap<>(DuctTier.class);
 
-    public static final CTSpriteShiftEntry STEEL_CASING = omni("steel_casing");
-
     static {
         for (DuctTier tier : DuctTier.values()) {
             String prefix = tier.getSerializedName() + "_duct";
@@ -66,6 +64,5 @@ public class GasworksPartialModels {
     }
 
     public static void init() {
-        // init classloader
     }
 }

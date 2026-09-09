@@ -23,32 +23,6 @@ import static org.dioptase.gasworks.Gasworks.REGISTRATE;
 
 @SuppressWarnings("unused")
 public class GasworksBlocks {
-
-    public static final BlockEntry<Block> CARBON_BRICKS = REGISTRATE.block("carbon_bricks", Block::new)
-            .initialProperties(() -> Blocks.BRICKS)
-            .properties(p -> p.sound(SoundType.POLISHED_DEEPSLATE)
-                    .mapColor(MapColor.COLOR_GRAY))
-            .transform(pickaxeOnly())
-            .simpleItem()
-            .register();
-
-    public static final BlockEntry<Block> FIRE_BRICKS = REGISTRATE.block("fire_bricks", Block::new)
-            .initialProperties(() -> Blocks.BRICKS)
-            .properties(p -> p.sound(SoundType.ANCIENT_DEBRIS)
-                    .mapColor(MapColor.TERRACOTTA_GRAY))
-            .transform(pickaxeOnly())
-            .simpleItem()
-            .register();
-
-    public static final BlockEntry<CasingBlock> STEEL_CASING = REGISTRATE.block("steel_casing", CasingBlock::new)
-            .initialProperties(SharedProperties::netheriteMetal)
-            .properties(p -> p.mapColor(MapColor.COLOR_LIGHT_GRAY))
-            .transform(pickaxeOnly())
-            .onRegister(connectedTextures(() -> new EncasedCTBehaviour(GasworksPartialModels.STEEL_CASING)))
-            .onRegister(casingConnectivity((block, cc) -> cc.makeCasing(block, GasworksPartialModels.STEEL_CASING)))
-            .simpleItem()
-            .register();
-
     public static final BlockEntry<GasDuctBlock> INDUSTRIAL_IRON_DUCT = REGISTRATE.block("industrial_iron_duct", GasDuctBlock::industrialIron)
             .initialProperties(SharedProperties::netheriteMetal)
             .properties(p -> p.forceSolidOff())

@@ -3,7 +3,7 @@
 	"credit": "Made with Blockbench",
 	"parent": "block/block",
 	"textures": {
-		"1": "Art/Sprites/Gas Works/thermometer"
+		"1": "create_gasworks:block/thermometer"
 	},
 	"elements": [
 		{
