@@ -83,9 +83,6 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
     public static GasDuctBlock industrialIron(Properties properties) {
         return new GasDuctBlock(DuctTier.INDUSTRIAL_IRON, properties);
     }
-    public static GasDuctBlock steel(Properties properties) {
-        return new GasDuctBlock(DuctTier.STEEL, properties);
-    }
 
     public DuctTier getTier() {
         return this.tier;
