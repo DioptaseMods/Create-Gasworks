@@ -11,8 +11,7 @@ public class GasworksBlockEntityTypes {
             .blockEntity("gas_duct", GasDuctBlockEntity::new)
             .validBlocks(
                     GasworksBlocks.INDUSTRIAL_IRON_DUCT,
-                    GasworksBlocks.COPPER_DUCT,
-                    GasworksBlocks.STEEL_DUCT
+                    GasworksBlocks.COPPER_DUCT
             )
             .register();
 

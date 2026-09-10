@@ -43,14 +43,5 @@ public class GasworksBlocks {
             .transform(customItemModel())
             .register();
 
-    public static final BlockEntry<GasDuctBlock> STEEL_DUCT = REGISTRATE.block("steel_duct", GasDuctBlock::steel)
-            .initialProperties(SharedProperties::netheriteMetal)
-            .properties(p -> p.forceSolidOff())
-            .transform(pickaxeOnly())
-            .blockstate(BlockStateGen.duct(Create.asResource("block/industrial_iron_block_top")))
-            .onRegister(CreateRegistrate.blockModel(() -> GasDuctAttachmentModel::withAO))
-            .item()
-            .transform(customItemModel())
-            .register();
     public static void init() {}
 }
