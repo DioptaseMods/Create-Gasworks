@@ -8,11 +8,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import org.dioptase.gasworks.Gasworks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.valkyrienskies.kelvin.KelvinMod;
 import org.valkyrienskies.kelvin.api.DuctNetwork;
 import org.valkyrienskies.kelvin.api.DuctNodePos;
+import org.valkyrienskies.kelvin.impl.DuctNetworkServer;
 import org.valkyrienskies.kelvin.util.INodeBlock;
 import org.valkyrienskies.kelvin.util.INodeBlockEntity;
 import org.valkyrienskies.kelvin.util.KelvinExtensions;
@@ -45,7 +47,7 @@ public abstract class GasworksNodeBlockEntity extends SmartBlockEntity implement
 
         DuctNodePos ductNodePos = getDuctNodePosition();
         try {
-            DuctNetwork<?> kelvin = KelvinMod.INSTANCE.forceGetKelvin();
+            DuctNetwork<?> kelvin = Gasworks.getKelvin(this.level);
             if (this.dataToLoad != null && kelvin != null && kelvin.getNodeAt(ductNodePos) != null) {
                 loadData(this.dataToLoad, ductNodePos, false);
                 this.dataToLoad = null;
@@ -70,7 +72,7 @@ public abstract class GasworksNodeBlockEntity extends SmartBlockEntity implement
         if (this.level != null && !this.level.isClientSide) {
             try {
                 DuctNodePos nodePos = getDuctNodePosition();
-                KelvinMod.INSTANCE.forceGetKelvin().removeNode(nodePos);
+                Gasworks.getKelvin(this.level).removeNode(nodePos);
             } catch (Exception ignored) {
             }
         }
@@ -80,7 +82,7 @@ public abstract class GasworksNodeBlockEntity extends SmartBlockEntity implement
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         if (!clientPacket && isNodeActive()) {
             try {
-                DuctNetwork<?> kelvin = KelvinMod.INSTANCE.forceGetKelvin();
+                DuctNetwork<?> kelvin = Gasworks.getKelvin(this.level);
                 DuctNodePos pos = getDuctNodePosition();
                 if (kelvin != null && kelvin.getNodeAt(pos) != null) {
                     saveData(tag, pos, false);

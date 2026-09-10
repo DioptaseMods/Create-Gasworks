@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import org.dioptase.gasworks.util.kelvin.GasworksNodeBlockEntity;
 import org.jetbrains.annotations.NotNull;
 import org.valkyrienskies.kelvin.api.DuctNodePos;
 import org.valkyrienskies.kelvin.util.INodeBlockEntity;
@@ -17,7 +18,7 @@ import org.valkyrienskies.kelvin.util.KelvinExtensions;
 
 import java.util.List;
 
-public class GasDuctBlockEntity extends SmartBlockEntity implements INodeBlockEntity, TransformableBlockEntity {
+public class GasDuctBlockEntity extends GasworksNodeBlockEntity implements TransformableBlockEntity {
     public GasDuctBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
     }
@@ -37,11 +38,5 @@ public class GasDuctBlockEntity extends SmartBlockEntity implements INodeBlockEn
 
     private boolean canHaveBracket(BlockState state) {
         return true;
-    }
-
-    @Override
-    public @NotNull DuctNodePos getDuctNodePosition() {
-        ResourceLocation dimension = level != null ? level.dimension().location() : ResourceLocation.fromNamespaceAndPath("minecraft", "overworld");
-        return KelvinExtensions.toDuctNodePos(worldPosition, dimension);
     }
 }
