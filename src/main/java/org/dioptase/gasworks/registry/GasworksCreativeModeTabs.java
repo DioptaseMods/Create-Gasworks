@@ -19,7 +19,7 @@ public class GasworksCreativeModeTabs {
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GASWORKS_TAB = CREATIVE_MODE_TAB.register("gasworks_tab",
             () -> CreativeModeTab.builder()
-                    .icon(() -> GasworksBlocks.STEEL_DUCT.asItem().getDefaultInstance())
+                    .icon(() -> GasworksBlocks.INDUSTRIAL_IRON_DUCT.asItem().getDefaultInstance())
                     .title(Component.translatable("creativetab.gasworks.gasworks_tab"))
                     .build());
 
