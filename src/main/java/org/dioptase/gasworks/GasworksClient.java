@@ -10,6 +10,8 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import org.dioptase.gasworks.registry.GasworksPartialModels;
+import org.valkyrienskies.kelvin.KelvinMod;
+import org.valkyrienskies.kelvin.impl.client.DuctNetworkClient;
 
 // This class will not load on dedicated servers. Accessing client side code from here is safe.
 @Mod(value = Gasworks.MOD_ID, dist = Dist.CLIENT)
@@ -23,10 +25,13 @@ public class GasworksClient {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
     }
 
+
+    public static DuctNetworkClient getKelvinClient() {
+        return (DuctNetworkClient) KelvinMod.getClientKelvin();
+    }
+
     @SubscribeEvent
     static void onClientSetup(FMLClientSetupEvent event) {
         GasworksPartialModels.init();
-        Gasworks.LOGGER.info("HELLO FROM CLIENT SETUP");
-        Gasworks.LOGGER.info("MINECRAFT NAME >> {}", Minecraft.getInstance().getUser().getName());
     }
 }

@@ -1,21 +1,22 @@
 package org.dioptase.gasworks.registry;
 
+import com.simibubi.create.AllMountedStorageTypes;
 import com.simibubi.create.Create;
-import com.simibubi.create.content.decoration.encasing.CasingBlock;
-import com.simibubi.create.content.decoration.encasing.EncasedCTBehaviour;
+import com.simibubi.create.foundation.data.AssetLookup;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.tterrag.registrate.util.entry.BlockEntry;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.material.MapColor;
+import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import org.dioptase.gasworks.content.logistics.gas.duct.GasDuctAttachmentModel;
 import org.dioptase.gasworks.content.logistics.gas.duct.GasDuctBlock;
+import org.dioptase.gasworks.content.logistics.gas.tank.GasTankBlock;
+import org.dioptase.gasworks.content.logistics.gas.tank.GasTankCTBehaviour;
+import org.dioptase.gasworks.content.logistics.gas.tank.GasTankItem;
 import org.dioptase.gasworks.foundation.data.BlockStateGen;
 
-import static com.simibubi.create.foundation.data.CreateRegistrate.casingConnectivity;
+import static com.simibubi.create.api.contraption.storage.item.MountedItemStorageType.mountedItemStorage;
 import static com.simibubi.create.foundation.data.CreateRegistrate.connectedTextures;
 import static com.simibubi.create.foundation.data.ModelGen.customItemModel;
 import static com.simibubi.create.foundation.data.TagGen.pickaxeOnly;
@@ -23,6 +24,22 @@ import static org.dioptase.gasworks.Gasworks.REGISTRATE;
 
 @SuppressWarnings("unused")
 public class GasworksBlocks {
+    public static final BlockEntry<GasTankBlock> GAS_TANK = REGISTRATE.block("gas_tank", GasTankBlock::new)
+            .initialProperties(SharedProperties::netheriteMetal)
+            .properties(p -> p
+                    .explosionResistance(1200))
+            .transform(pickaxeOnly())
+            .blockstate((c, p) -> p.getVariantBuilder(c.get())
+                    .forAllStates(s -> ConfiguredModel.builder()
+                            .modelFile(AssetLookup.standardModel(c, p))
+                            .rotationY(s.getValue(GasTankBlock.HORIZONTAL_AXIS) == Direction.Axis.X ? 90 : 0)
+                            .build()))
+            .onRegister(connectedTextures(GasTankCTBehaviour::new))
+            .transform(mountedItemStorage(AllMountedStorageTypes.VAULT))
+            .item(GasTankItem::new)
+            .build()
+            .register();
+
     public static final BlockEntry<GasDuctBlock> INDUSTRIAL_IRON_DUCT = REGISTRATE.block("industrial_iron_duct", GasDuctBlock::industrialIron)
             .initialProperties(SharedProperties::netheriteMetal)
             .properties(p -> p.forceSolidOff())

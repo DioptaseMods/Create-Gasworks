@@ -39,6 +39,10 @@ public class NodeInspectorItem extends Item {
                         .append(String.valueOf(network.getPressureAt(ductPos)))
                         .append(" Pa")
                         .withStyle(ChatFormatting.AQUA));
+                player.sendSystemMessage(Component.literal("Volume: ")
+                        .append(String.valueOf(node.getVolume()))
+                        .append(" m³")
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
             } else {
                 player.sendSystemMessage(Component.literal("Not a node!")
                         .withStyle(ChatFormatting.RED));

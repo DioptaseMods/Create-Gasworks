@@ -1,11 +1,6 @@
 {
-  "block.create_gasworks.carbon_bricks": "sʞɔıɹᗺ uoqɹɐƆ",
   "block.create_gasworks.copper_duct": "ʇɔnᗡ ɹǝddoƆ",
-  "block.create_gasworks.fire_bricks": "sʞɔıɹᗺ ǝɹıℲ",
+  "block.create_gasworks.gas_tank": "ʞuɐ⟘ sɐ⅁",
   "block.create_gasworks.industrial_iron_duct": "ʇɔnᗡ uoɹI ןɐıɹʇsnpuI",
-  "block.create_gasworks.steel_casing": "buısɐƆ ןǝǝʇS",
-  "block.create_gasworks.steel_duct": "ʇɔnᗡ ןǝǝʇS",
-  "item.create_gasworks.carbon_brick": "ʞɔıɹᗺ uoqɹɐƆ",
-  "item.create_gasworks.fire_brick": "ʞɔıɹᗺ ǝɹıℲ",
-  "item.create_gasworks.steel_ingot": "ʇobuI ןǝǝʇS"
+  "item.create_gasworks.node_inspector": "ɹoʇɔǝdsuI ǝpoN"
 }
