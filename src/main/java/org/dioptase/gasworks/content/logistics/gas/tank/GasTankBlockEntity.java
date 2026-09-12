@@ -13,7 +13,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import org.dioptase.gasworks.Gasworks;
 import org.dioptase.gasworks.util.kelvin.GasworksNodeBlockEntity;
+import org.valkyrienskies.kelvin.api.DuctNetwork;
+import org.valkyrienskies.kelvin.api.DuctNodePos;
+import org.valkyrienskies.kelvin.api.NodeBehaviorType;
+import org.valkyrienskies.kelvin.api.nodes.TankDuctNode;
 
 public class GasTankBlockEntity extends GasworksNodeBlockEntity implements IMultiBlockEntityContainer {
 
@@ -106,6 +111,12 @@ public class GasTankBlockEntity extends GasworksNodeBlockEntity implements IMult
             getLevel().setBlock(worldPosition, state, Block.UPDATE_CLIENTS | Block.UPDATE_INVISIBLE | Block.UPDATE_KNOWN_SHAPE);
         }
 
+        DuctNetwork<?> kelvin = Gasworks.getKelvin(level);
+        if (kelvin != null) {
+            DuctNodePos ductPos = getDuctNodePosition();
+            kelvin.removeNode(ductPos);
+        }
+
         invalidateCapabilities();
         setChanged();
         sendData();
@@ -129,10 +140,10 @@ public class GasTankBlockEntity extends GasworksNodeBlockEntity implements IMult
         if (compound.contains("Controller"))
             controller = NBTHelper.readBlockPos(compound, "Controller");
 
-        if (isController()) {
+        if (compound.contains("Size"))
             radius = compound.getInt("Size");
+        if (compound.contains("Length"))
             length = compound.getInt("Length");
-        }
 
         boolean changeOfController =
                 controllerBefore == null ? controller != null : !controllerBefore.equals(controller);
@@ -149,10 +160,9 @@ public class GasTankBlockEntity extends GasworksNodeBlockEntity implements IMult
             compound.put("LastKnownPos", NbtUtils.writeBlockPos(lastKnownPos));
         if (!isController())
             compound.put("Controller", NbtUtils.writeBlockPos(controller));
-        if (isController()) {
-            compound.putInt("Size", radius);
-            compound.putInt("Length", length);
-        }
+
+        compound.putInt("Size", radius);
+        compound.putInt("Length", length);
 
         super.write(compound, registries, clientPacket);
     }
@@ -172,6 +182,18 @@ public class GasTankBlockEntity extends GasworksNodeBlockEntity implements IMult
         BlockState state = this.getBlockState();
         if (GasTankBlock.isGasTank(state)) { // safety, like the item vault lol
             level.setBlock(getBlockPos(), state.setValue(GasTankBlock.LARGE, radius > 2), Block.UPDATE_CLIENTS | Block.UPDATE_INVISIBLE);
+        }
+
+        // Synchronize this block's Kelvin node with the new multiblock volume
+        if (level != null && !level.isClientSide()) {
+            DuctNetwork<?> kelvin = Gasworks.getKelvin(level);
+            if (kelvin != null) {
+                DuctNodePos ductPos = getDuctNodePosition();
+                double totalVolume = (double) (getWidth() * getWidth() * getHeight());
+                kelvin.removeNode(ductPos);
+                //This needs to be simplified, and probably modified, cause it sucks
+                kelvin.addNode(ductPos, new TankDuctNode(ductPos, NodeBehaviorType.TANK, totalVolume, 16375049.0, 1478.0, 80.0, 44.9));
+            }
         }
         invalidateCapabilities();
         setChanged();
@@ -198,18 +220,24 @@ public class GasTankBlockEntity extends GasworksNodeBlockEntity implements IMult
     }
 
     @Override
+    public int getWidth() {
+        if (isController() || radius > 1)
+            return radius;
+        GasTankBlockEntity controllerBE = getControllerBE();
+        return controllerBE != null ? controllerBE.getWidth() : radius;
+    }
+
+    @Override
     public int getHeight() {
-        return length;
+        if (isController() || length > 1)
+            return length;
+        GasTankBlockEntity controllerBE = getControllerBE();
+        return controllerBE != null ? controllerBE.getHeight() : length;
     }
 
     @Override
     public void setHeight(int height) {
         this.length = height;
-    }
-
-    @Override
-    public int getWidth() {
-        return radius;
     }
 
     @Override

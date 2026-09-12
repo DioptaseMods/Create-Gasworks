@@ -71,12 +71,12 @@ public class GasTankBlock extends Block implements INodeBlock, IWrenchable, IBE<
 
     @Override
     public void onPlace(BlockState pState, Level pLevel, BlockPos pPos, BlockState pOldState, boolean pIsMoving) {
-        nodePlace(pState, pLevel, pPos, pOldState, pIsMoving);
         if (pOldState.getBlock() == pState.getBlock())
             return;
         if (pIsMoving)
             return;
         withBlockEntityDo(pLevel, pPos, GasTankBlockEntity::updateConnectivity);
+        nodePlace(pState, pLevel, pPos, pOldState, pIsMoving);
     }
 
     @Override
