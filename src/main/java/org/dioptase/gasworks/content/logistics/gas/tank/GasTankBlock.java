@@ -25,16 +25,17 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.neoforged.neoforge.common.util.DeferredSoundType;
 import org.dioptase.gasworks.Gasworks;
-import org.dioptase.gasworks.GasworksClient;
 import org.dioptase.gasworks.registry.GasworksBlockEntityTypes;
-import org.dioptase.gasworks.registry.GasworksBlocks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.valkyrienskies.kelvin.api.DuctNetwork;
 import org.valkyrienskies.kelvin.api.DuctNode;
 import org.valkyrienskies.kelvin.api.DuctNodePos;
 import org.valkyrienskies.kelvin.api.NodeBehaviorType;
-import org.valkyrienskies.kelvin.api.nodes.TankDuctNode;
+import org.valkyrienskies.kelvin.api.nodes.PipeDuctNode;
 import org.valkyrienskies.kelvin.util.INodeBlock;
+
+import java.util.HashSet;
 
 public class GasTankBlock extends Block implements INodeBlock, IWrenchable, IBE<GasTankBlockEntity> {
     public static final Property<Direction.Axis> HORIZONTAL_AXIS = BlockStateProperties.HORIZONTAL_AXIS;
@@ -118,34 +119,30 @@ public class GasTankBlock extends Block implements INodeBlock, IWrenchable, IBE<
         return GasworksBlockEntityTypes.GAS_TANK.get();
     }
 
-//    @Override
-//    public @NotNull DuctNode createNode(@NotNull DuctNodePos ductNodePos) {
-//        return;
-//    }
-
     @Override
     public void nodePlace(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState oldState, boolean isMoving) {
         if (level.isClientSide) return;
         if (state.isAir() || !(state.getBlock() instanceof INodeBlock)) return;
         withBlockEntityDo(level, pos, blockEntity -> {
-            Double size = (double) (blockEntity.getWidth() * blockEntity.getWidth() * blockEntity.getHeight());
-            Gasworks.getKelvin(level).addNode(blockEntity.getDuctNodePosition(), createTankNode(blockEntity.getDuctNodePosition(), size));
+            if (blockEntity.isController()) {
+                double size = (double) (blockEntity.getWidth() * blockEntity.getWidth() * blockEntity.getHeight());
+                DuctNodePos nodePos = blockEntity.getDuctNodePosition();
+                Gasworks.getKelvin(level).removeNode(nodePos);
+                Gasworks.getKelvin(level).addNode(nodePos, new PipeDuctNode(nodePos, NodeBehaviorType.PIPE, new HashSet<>(), size, 16375049.0, 1478.0, 80.0, 44.9));
+            }
         });
     }
 
     @Override
     public void nodeRemove(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState newState, boolean isMoving) {
-        GasTankBlockEntity gasTankBE = (GasTankBlockEntity)level.getBlockEntity(pos);
-        DuctNodePos nodePos = gasTankBE.getDuctNodePosition();
-        if (!level.isClientSide) {
-            Gasworks.getKelvin(level).removeNode(nodePos);
-        } else {
-            GasworksClient.getKelvinClient().removeNode(nodePos);
+        if (level.isClientSide) return;
+        BlockEntity be = level.getBlockEntity(pos);
+        if (be instanceof GasTankBlockEntity gasTankBE) {
+            DuctNetwork<?> kelvin = Gasworks.getKelvin(level);
+            if (kelvin != null && gasTankBE.isController()) {
+                kelvin.removeNode(gasTankBE.getDuctNodePosition());
+            }
         }
-    }
-
-    public DuctNode createTankNode(DuctNodePos pos, Double size) {
-        return new TankDuctNode(pos, NodeBehaviorType.TANK, size, 16375049.0, 1478.0, 80.0, 44.9);
     }
 
     @Nullable
@@ -173,22 +170,12 @@ public class GasTankBlock extends Block implements INodeBlock, IWrenchable, IBE<
         return state;
     }
 
-    // Gas Tank (like vaults) are less noisy when placed in batch
     public static final SoundType SILENCED_METAL =
             new DeferredSoundType(0.1F, 1.5F, () -> SoundEvents.NETHERITE_BLOCK_BREAK, () -> SoundEvents.NETHERITE_BLOCK_STEP,
                     () -> SoundEvents.NETHERITE_BLOCK_PLACE, () -> SoundEvents.NETHERITE_BLOCK_HIT,
                     () -> SoundEvents.NETHERITE_BLOCK_FALL);
 
-    @Override
-    public SoundType getSoundType(BlockState state, LevelReader world, BlockPos pos, Entity entity) {
-        SoundType soundType = super.getSoundType(state, world, pos, entity);
-        if (entity != null && entity.getPersistentData()
-                .contains("SilenceGasTankSound"))
-            return SILENCED_METAL;
-        return soundType;
-    }
-
     public static boolean isGasTank(BlockState state) {
-        return GasworksBlocks.GAS_TANK.has(state);
+        return state.getBlock() instanceof GasTankBlock;
     }
 }

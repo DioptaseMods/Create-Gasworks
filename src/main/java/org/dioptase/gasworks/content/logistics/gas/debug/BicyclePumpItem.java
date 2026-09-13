@@ -8,11 +8,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import org.dioptase.gasworks.Gasworks;
 import org.dioptase.gasworks.registry.GasworksGases;
 import org.valkyrienskies.kelvin.api.DuctNetwork;
 import org.valkyrienskies.kelvin.api.DuctNode;
 import org.valkyrienskies.kelvin.api.DuctNodePos;
+import org.valkyrienskies.kelvin.util.INodeBlockEntity;
 import org.valkyrienskies.kelvin.util.KelvinExtensions;
 
 public class BicyclePumpItem extends Item {
@@ -27,7 +29,14 @@ public class BicyclePumpItem extends Item {
         Player player = context.getPlayer();
 
         if (!level.isClientSide() && player != null) {
-            DuctNodePos ductPos = KelvinExtensions.toDuctNodePos(pos);
+            BlockEntity be = level.getBlockEntity(pos);
+            DuctNodePos ductPos;
+            if (be instanceof INodeBlockEntity nodeBE) {
+                ductPos = nodeBE.getDuctNodePosition();
+            } else {
+                ductPos = KelvinExtensions.toDuctNodePos(pos, level.dimension().location());
+            }
+
             var network = Gasworks.getKelvin(level);
             DuctNode node = network.getNodeAt(ductPos);
             DuctNetwork<?> kelvin = Gasworks.getKelvin(level);

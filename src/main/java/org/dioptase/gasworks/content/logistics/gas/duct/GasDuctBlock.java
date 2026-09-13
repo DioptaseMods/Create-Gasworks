@@ -47,7 +47,6 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraft.world.ticks.TickPriority;
 import org.dioptase.gasworks.registry.GasworksBlockEntityTypes;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -137,8 +136,10 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
                 Direction preferredDirection =
                         preferred == null ? Direction.UP : Direction.get(AxisDirection.POSITIVE, preferred);
                 BlockState updated = updateBlockState(blockState, preferredDirection, null, world, pos);
-                if (updated != blockState)
+                if (updated != blockState) {
                     world.setBlockAndUpdate(pos, updated);
+                    withBlockEntityDo(world, pos, GasDuctBlockEntity::syncEdges);
+                }
             }
             return true;
         }
@@ -187,41 +188,31 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
         nodePlace(state, world, pos, oldState, isMoving);
         if (world.isClientSide)
             return;
-        if (state != oldState)
-            world.scheduleTick(pos, this, 1, TickPriority.HIGH);
+        withBlockEntityDo(world, pos, GasDuctBlockEntity::syncEdges);
     }
 
     @Override
     public void neighborChanged(BlockState state, Level world, BlockPos pos, Block otherBlock, BlockPos neighborPos,
                                 boolean isMoving) {
-        DebugPackets.sendNeighborsUpdatePacket(world, pos);
-        Direction d = validateNeighbourChange(state, world, pos, otherBlock, neighborPos, isMoving);
-        if (d == null)
-            return;
-        if (!isOpenAt(state, d))
-            return;
-        world.scheduleTick(pos, this, 1, TickPriority.HIGH);
-    }
-
-    @Nullable
-    private Direction validateNeighbourChange(BlockState state, Level world, BlockPos pos, Block otherBlock,
-                                              BlockPos neighborPos, boolean isMoving) {
         if (world.isClientSide)
-            return null;
-        if (otherBlockIsDuct(otherBlock))
-            return null;
-        if (getStraightPipeAxis(state) == null)
-            return null;
-        for (Direction d : Iterate.directions) {
-            if (!pos.relative(d).equals(neighborPos))
-                continue;
-            return d;
-        }
-        return null;
-    }
+            return;
+        DebugPackets.sendNeighborsUpdatePacket(world, pos);
 
-    private boolean otherBlockIsDuct(Block otherBlock) {
-        return otherBlock instanceof GasDuctBlock;
+        Direction d = Direction.fromDelta(neighborPos.getX() - pos.getX(), neighborPos.getY() - pos.getY(), neighborPos.getZ() - pos.getZ());
+        if (d != null) {
+            BlockState neighborState = world.getBlockState(neighborPos);
+            boolean canConnect = canConnectTo(world, neighborPos, neighborState, d);
+            boolean currentlyOpen = isOpenAt(state, d);
+
+            if (canConnect != currentlyOpen) {
+                BlockState updated = updateBlockState(state, d, null, world, pos);
+                if (updated != state) {
+                    world.setBlock(pos, updated, Block.UPDATE_ALL);
+                }
+            }
+        }
+
+        withBlockEntityDo(world, pos, GasDuctBlockEntity::syncEdges);
     }
 
     @Override
@@ -243,8 +234,8 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
         if (isDuct(neighbour))
             return bracket == null || !bracket.isBracketPresent()
                     || getStraightPipeAxis(neighbour) == direction.getAxis();
-        if (neighbour.getBlock() instanceof INodeBlock nodeBlock) {
-            return nodeBlock.canConnectTo(neighbourPos, neighbourPos.relative(direction.getOpposite()), direction.getOpposite(), world);
+        if (neighbour.getBlock() instanceof INodeBlock) {
+            return true;
         }
         return false;
     }
@@ -358,9 +349,11 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
                                   BlockPos pos, BlockPos neighbourPos) {
         if (state.getValue(BlockStateProperties.WATERLOGGED))
             world.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(world));
-        if (isOpenAt(state, direction) && neighbourState.hasProperty(BlockStateProperties.WATERLOGGED))
-            world.scheduleTick(pos, this, 1, TickPriority.HIGH);
-        return updateBlockState(state, direction, direction.getOpposite(), world, pos);
+        BlockState updated = updateBlockState(state, direction, direction.getOpposite(), world, pos);
+        if (world instanceof Level level && !level.isClientSide()) {
+            withBlockEntityDo(level, pos, GasDuctBlockEntity::syncEdges);
+        }
+        return updated;
     }
 
     public BlockState updateBlockState(BlockState state, Direction preferredDirection, @Nullable Direction ignore,
@@ -425,8 +418,18 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
     }
 
     @Override
-    protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
-        return false;
+    public BlockState updateAfterWrenched(BlockState state, UseOnContext context) {
+        return IWrenchableWithBracket.super.updateAfterWrenched(state, context);
+    }
+
+    @Override
+    public BlockState rotate(BlockState state, Rotation rotation) {
+        return FluidPipeBlockRotation.rotate(state, rotation);
+    }
+
+    @Override
+    public BlockState mirror(BlockState state, Mirror mirror) {
+        return FluidPipeBlockRotation.mirror(state, mirror);
     }
 
     @Override
@@ -445,23 +448,8 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
     }
 
     @Override
-    public boolean supportsExternalFaceHiding(BlockState state) {
+    protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
         return false;
-    }
-
-    @Override
-    public VoxelShape getOcclusionShape(BlockState pState, BlockGetter pLevel, BlockPos pPos) {
-        return OCCLUSION_BOX;
-    }
-
-    @Override
-    public BlockState rotate(BlockState pState, Rotation pRotation) {
-        return FluidPipeBlockRotation.rotate(pState, pRotation);
-    }
-
-    @Override
-    public BlockState mirror(BlockState pState, Mirror pMirror) {
-        return FluidPipeBlockRotation.mirror(pState, pMirror);
     }
 
     @Override
