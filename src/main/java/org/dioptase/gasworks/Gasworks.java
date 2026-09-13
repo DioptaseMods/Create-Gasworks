@@ -35,6 +35,7 @@ public class Gasworks {
         GasworksBlocks.init();
         GasworksBlockEntityTypes.init();
         GasworksItems.init();
+        GasworksGases.init();
         GasworksSpriteShifts.init();
         GasworksCreativeModeTabs.register(modEventBus);
 

@@ -36,8 +36,7 @@ public class NodeInspectorItem extends Item {
                         .append(" K")
                         .withStyle(ChatFormatting.RED));
                 player.sendSystemMessage(Component.literal("Pressure: ")
-                        .append(String.valueOf(network.getPressureAt(ductPos)))
-                        .append(" Pa")
+                        .append(String.format("%.2f kPa", network.getPressureAt(ductPos)/1000))
                         .withStyle(ChatFormatting.AQUA));
                 player.sendSystemMessage(Component.literal("Volume: ")
                         .append(String.valueOf(node.getVolume()))

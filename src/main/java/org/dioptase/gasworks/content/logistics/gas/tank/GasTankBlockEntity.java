@@ -1,6 +1,7 @@
 package org.dioptase.gasworks.content.logistics.gas.tank;
 
 import com.simibubi.create.api.connectivity.ConnectivityHandler;
+import com.simibubi.create.content.logistics.vault.ItemVaultBlockEntity;
 import com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer;
 import net.createmod.catnip.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
