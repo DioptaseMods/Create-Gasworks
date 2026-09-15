@@ -8,13 +8,14 @@ public class GasworksGases {
     public static final GasType OXYGEN = new GasType(
             "Oxygen",
             Gasworks.asResource("oxygen"),
-            1.15,
-            0.88e-5,  // dynamic viscosity, kg/(m*s)
-            14.30,    // specific heat capacity, J/(K*g)
-            0.18,     // thermal conductivity, W/(m*K)
-            72.0,     // Sutherland constant
-            1.4,      // adiabatic index
-            GasType.Companion.getPLACEHOLDER_ICON());
+            1.429,   // Density at STP, g/L (kg/m^3)
+            1.92e-5, // dynamic viscosity at STP, kg/(m*s)
+            0.918,   // specific heat capacity, J/(K*g)
+            0.026,   // thermal conductivity, W/(m*K)
+            127.0,   // Sutherland constant, K
+            1.4,     // adiabatic index
+            Gasworks.asResource("textures/gas/oxygen.png")
+    );
 
     public static void init() {
         GasTypeRegistry.INSTANCE.registerGasType(OXYGEN);

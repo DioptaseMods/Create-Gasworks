@@ -2,5 +2,6 @@
   "block.create_gasworks.copper_duct": "Copper Duct",
   "block.create_gasworks.gas_tank": "Gas Tank",
   "block.create_gasworks.industrial_iron_duct": "Industrial Iron Duct",
+  "item.create_gasworks.hand_pump": "Hand Pump",
   "item.create_gasworks.node_inspector": "Node Inspector"
 }

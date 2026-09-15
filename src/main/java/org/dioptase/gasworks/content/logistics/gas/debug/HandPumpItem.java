@@ -17,8 +17,8 @@ import org.valkyrienskies.kelvin.api.DuctNodePos;
 import org.valkyrienskies.kelvin.util.INodeBlockEntity;
 import org.valkyrienskies.kelvin.util.KelvinExtensions;
 
-public class BicyclePumpItem extends Item {
-    public BicyclePumpItem(Properties properties) {
+public class HandPumpItem extends Item {
+    public HandPumpItem(Properties properties) {
         super(properties);
     }
 
@@ -41,12 +41,7 @@ public class BicyclePumpItem extends Item {
             DuctNode node = network.getNodeAt(ductPos);
             DuctNetwork<?> kelvin = Gasworks.getKelvin(level);
             if (node != null) {
-                kelvin.addGasAtTemperature(ductPos, GasworksGases.OXYGEN, 5.0, 300.0);
-                player.sendSystemMessage(Component.literal("Node @ ")
-                        .append(ductPos.toString()));
-                player.sendSystemMessage(Component.literal("Pressure: ")
-                        .append(String.format("%.2f kPa", network.getPressureAt(ductPos)/1000))
-                        .withStyle(ChatFormatting.AQUA));
+                kelvin.addGasAtTemperature(ductPos, GasworksGases.OXYGEN, 1.0, 300.0);
             } else {
                 player.sendSystemMessage(Component.literal("Not a node!")
                         .withStyle(ChatFormatting.RED));
