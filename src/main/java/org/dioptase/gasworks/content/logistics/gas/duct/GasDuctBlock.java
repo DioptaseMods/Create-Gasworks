@@ -12,7 +12,10 @@ import com.simibubi.create.foundation.advancement.AdvancementBehaviour;
 import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import cute.ame.celsius.Fluid.Block.IFluidVesselBlock;
+import cute.ame.celsius.Fluid.Helper.Airtight;
 import cute.ame.celsius.Fluid.Helper.VesselNodes;
+import cute.ame.celsius.Fluid.Level.FluidLevelData;
+import cute.ame.celsius.Fluid.Level.RoomLevelData;
 import net.createmod.catnip.data.Iterate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -114,6 +117,26 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
             }
         }
         return mask;
+    }
+
+    @Override
+    public int bridgeNode(ServerLevel level, BlockPos pos, BlockState state) {
+        for (Direction dir : Iterate.directions) {
+            if (!isOpenAt(state, dir))
+                continue;
+
+            BlockPos neighborPos = pos.relative(dir);
+            BlockState neighborState = level.getBlockState(neighborPos);
+
+            if (canConnectTo(level, neighborPos, neighborState, dir) || neighborState.getBlock() instanceof IFluidVesselBlock)
+                continue;
+
+            if (Airtight.seals(level, neighborPos, neighborState))
+                continue;
+
+            return RoomLevelData.get(level).attach(level, neighborPos);
+        }
+        return -1;
     }
 
     // --- Pipe and interaction logic ---
@@ -228,6 +251,14 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
                 BlockState updated = updateBlockState(state, d, null, world, pos);
                 if (updated != state) {
                     world.setBlock(pos, updated, Block.UPDATE_ALL);
+                }
+            }
+
+            //Reevaluates the bridgeNode when a block blocking the opening is changed.
+            if (currentlyOpen && world instanceof ServerLevel serverLevel) {
+                FluidLevelData data = FluidLevelData.getIfPresent(serverLevel);
+                if (data != null) {
+                    data.graph().invalidate();
                 }
             }
         }
