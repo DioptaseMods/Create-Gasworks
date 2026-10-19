@@ -3,9 +3,6 @@ package org.dioptase.gasworks.content.logistics.gas.duct;
 import com.mojang.serialization.Codec;
 import net.minecraft.util.StringRepresentable;
 import org.jetbrains.annotations.NotNull;
-import org.valkyrienskies.kelvin.api.DuctNodePos;
-import org.valkyrienskies.kelvin.api.NodeBehaviorType;
-import org.valkyrienskies.kelvin.api.nodes.PipeDuctNode;
 
 public enum DuctTier implements StringRepresentable {
 
@@ -38,9 +35,5 @@ public enum DuctTier implements StringRepresentable {
     @Override
     public @NotNull String getSerializedName() {
         return this.name;
-    }
-
-    public PipeDuctNode createPipeNode(@NotNull DuctNodePos pos, double volume) {
-        return new PipeDuctNode(pos, NodeBehaviorType.PIPE, volume, maxPressure, maxTemperature, heatConductivity, heatCapacity);
     }
 }

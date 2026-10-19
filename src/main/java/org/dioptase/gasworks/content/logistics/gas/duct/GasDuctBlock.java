@@ -5,13 +5,14 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.simibubi.create.api.contraption.transformable.TransformableBlock;
 import com.simibubi.create.content.contraptions.StructureTransform;
 import com.simibubi.create.content.decoration.bracket.BracketedBlockEntityBehaviour;
-import com.simibubi.create.content.decoration.encasing.EncasableBlock;
 import com.simibubi.create.content.equipment.wrench.IWrenchableWithBracket;
 import com.simibubi.create.content.fluids.FluidTransportBehaviour.AttachmentTypes;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlockRotation;
 import com.simibubi.create.foundation.advancement.AdvancementBehaviour;
 import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import cute.ame.celsius.Fluid.Block.IFluidVesselBlock;
+import cute.ame.celsius.Fluid.Helper.VesselNodes;
 import net.createmod.catnip.data.Iterate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,9 +21,7 @@ import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -44,21 +43,17 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.dioptase.gasworks.registry.GasworksBlockEntityTypes;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.valkyrienskies.kelvin.api.DuctNode;
-import org.valkyrienskies.kelvin.api.DuctNodePos;
-import org.valkyrienskies.kelvin.util.INodeBlock;
 
 import java.util.Arrays;
 import java.util.Optional;
 
 public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, IWrenchableWithBracket,
-        IBE<GasDuctBlockEntity>, EncasableBlock, TransformableBlock, INodeBlock {
+        IBE<GasDuctBlockEntity>, TransformableBlock, IFluidVesselBlock {
 
     private static final VoxelShape OCCLUSION_BOX = Block.box(3, 3, 3, 13, 13, 13);
     public static final MapCodec<GasDuctBlock> CODEC = RecordCodecBuilder.mapCodec(builder ->
@@ -79,6 +74,7 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
     public static GasDuctBlock copper(Properties properties) {
         return new GasDuctBlock(DuctTier.COPPER, properties);
     }
+
     public static GasDuctBlock industrialIron(Properties properties) {
         return new GasDuctBlock(DuctTier.INDUSTRIAL_IRON, properties);
     }
@@ -86,6 +82,41 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
     public DuctTier getTier() {
         return this.tier;
     }
+
+    // --- IFluidVesselBlock implementation ---
+
+    @Override
+    public float getVolumeLitres() {
+        return 1000.0f;
+    }
+
+    @Override
+    public boolean merges() {
+        return false;
+    }
+
+    @Override
+    public float getConductance() {
+        return 1.0f;
+    }
+
+    @Override
+    public float getNominalBurstPressure() {
+        return (float) this.tier.maxPressure;
+    }
+
+    @Override
+    public int ports(BlockState state) {
+        int mask = 0;
+        for (Direction dir : Iterate.directions) {
+            if (isOpenAt(state, dir)) {
+                mask |= IFluidVesselBlock.port(dir);
+            }
+        }
+        return mask;
+    }
+
+    // --- Pipe and interaction logic ---
 
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
@@ -138,7 +169,6 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
                 BlockState updated = updateBlockState(blockState, preferredDirection, null, world, pos);
                 if (updated != blockState) {
                     world.setBlockAndUpdate(pos, updated);
-                    withBlockEntityDo(world, pos, GasDuctBlockEntity::syncEdges);
                 }
             }
             return true;
@@ -150,15 +180,6 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
     public void setPlacedBy(Level pLevel, BlockPos pPos, BlockState pState, LivingEntity pPlacer, ItemStack pStack) {
         super.setPlacedBy(pLevel, pPos, pState, pPlacer, pStack);
         AdvancementBehaviour.setPlacedBy(pLevel, pPos, pPlacer);
-    }
-
-    @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        ItemInteractionResult result = tryEncase(state, level, pos, stack, player, hand, hitResult);
-        if (result.consumesAction())
-            return result;
-
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     public BlockState getAxisState(Axis axis) {
@@ -175,20 +196,19 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
 
     @Override
     public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
-        nodeRemove(state, world, pos, newState, isMoving);
         boolean blockTypeChanged = state.getBlock() != newState.getBlock();
         if (state != newState && !isMoving)
             removeBracket(world, pos, true).ifPresent(stack -> Block.popResource(world, pos, stack));
         if (state.hasBlockEntity() && (blockTypeChanged || !newState.hasBlockEntity()))
             world.removeBlockEntity(pos);
+        if (!state.is(newState.getBlock())) {
+            VesselNodes.onRemoved(world, pos, state);
+        }
     }
 
     @Override
     public void onPlace(BlockState state, Level world, BlockPos pos, BlockState oldState, boolean isMoving) {
-        nodePlace(state, world, pos, oldState, isMoving);
-        if (world.isClientSide)
-            return;
-        withBlockEntityDo(world, pos, GasDuctBlockEntity::syncEdges);
+        super.onPlace(state, world, pos, oldState, isMoving);
     }
 
     @Override
@@ -211,8 +231,6 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
                 }
             }
         }
-
-        withBlockEntityDo(world, pos, GasDuctBlockEntity::syncEdges);
     }
 
     @Override
@@ -234,19 +252,10 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
         if (isDuct(neighbour))
             return bracket == null || !bracket.isBracketPresent()
                     || getStraightPipeAxis(neighbour) == direction.getAxis();
-        if (neighbour.getBlock() instanceof INodeBlock) {
+        if (neighbour.getBlock() instanceof IFluidVesselBlock) {
             return true;
         }
         return false;
-    }
-
-    @Override
-    public boolean canConnectTo(@NotNull BlockPos self, @NotNull BlockPos other, @NotNull Direction direction, @NotNull BlockGetter level) {
-        if (level instanceof BlockAndTintGetter world) {
-            BlockState neighbourState = world.getBlockState(other);
-            return canConnectTo(world, other, neighbourState, direction);
-        }
-        return true;
     }
 
     public static boolean shouldDrawRim(BlockAndTintGetter world, BlockPos pos, BlockState state, Direction direction) {
@@ -322,7 +331,7 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
             return AttachmentTypes.RIM;
         }
 
-        if (facingState.getBlock() instanceof INodeBlock) {
+        if (facingState.getBlock() instanceof IFluidVesselBlock) {
             return AttachmentTypes.DRAIN;
         }
 
@@ -349,11 +358,7 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
                                   BlockPos pos, BlockPos neighbourPos) {
         if (state.getValue(BlockStateProperties.WATERLOGGED))
             world.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(world));
-        BlockState updated = updateBlockState(state, direction, direction.getOpposite(), world, pos);
-        if (world instanceof Level level && !level.isClientSide()) {
-            withBlockEntityDo(level, pos, GasDuctBlockEntity::syncEdges);
-        }
-        return updated;
+        return updateBlockState(state, direction, direction.getOpposite(), world, pos);
     }
 
     public BlockState updateBlockState(BlockState state, Direction preferredDirection, @Nullable Direction ignore,
@@ -440,11 +445,6 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
     @Override
     public BlockEntityType<? extends GasDuctBlockEntity> getBlockEntityType() {
         return GasworksBlockEntityTypes.GAS_DUCT.get();
-    }
-
-    @Override
-    public @NotNull DuctNode createNode(@NotNull DuctNodePos ductNodePos) {
-        return tier.createPipeNode(ductNodePos, 1.0);
     }
 
     @Override

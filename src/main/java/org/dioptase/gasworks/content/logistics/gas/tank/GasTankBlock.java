@@ -3,15 +3,15 @@ package org.dioptase.gasworks.content.logistics.gas.tank;
 import com.simibubi.create.api.connectivity.ConnectivityHandler;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
+import cute.ame.celsius.Fluid.Block.IFluidVesselBlock;
+import cute.ame.celsius.Fluid.Helper.VesselNodes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -24,26 +24,43 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.neoforged.neoforge.common.util.DeferredSoundType;
-import org.dioptase.gasworks.Gasworks;
 import org.dioptase.gasworks.registry.GasworksBlockEntityTypes;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.valkyrienskies.kelvin.api.DuctNetwork;
-import org.valkyrienskies.kelvin.api.DuctNode;
-import org.valkyrienskies.kelvin.api.DuctNodePos;
-import org.valkyrienskies.kelvin.api.NodeBehaviorType;
-import org.valkyrienskies.kelvin.api.nodes.PipeDuctNode;
-import org.valkyrienskies.kelvin.util.INodeBlock;
 
-import java.util.HashSet;
-
-public class GasTankBlock extends Block implements INodeBlock, IWrenchable, IBE<GasTankBlockEntity> {
+public class GasTankBlock extends Block implements IFluidVesselBlock, IWrenchable, IBE<GasTankBlockEntity> {
     public static final Property<Direction.Axis> HORIZONTAL_AXIS = BlockStateProperties.HORIZONTAL_AXIS;
     public static final BooleanProperty LARGE = BooleanProperty.create("large");
 
     public GasTankBlock(Properties properties) {
         super(properties);
         registerDefaultState(defaultBlockState().setValue(LARGE, false));
+    }
+
+    // --- IFluidVesselBlock implementation ---
+
+    @Override
+    public float getVolumeLitres() {
+        return 1000.0f;
+    }
+
+    @Override
+    public boolean merges() {
+        return false;
+    }
+
+    @Override
+    public float getConductance() {
+        return 1.0f;
+    }
+
+    @Override
+    public float getNominalBurstPressure() {
+        return 16375049.0f;
+    }
+
+    @Override
+    public int ports(BlockState state) {
+        return IFluidVesselBlock.ALL_PORTS;
     }
 
     @Override
@@ -77,7 +94,6 @@ public class GasTankBlock extends Block implements INodeBlock, IWrenchable, IBE<
         if (pIsMoving)
             return;
         withBlockEntityDo(pLevel, pPos, GasTankBlockEntity::updateConnectivity);
-        nodePlace(pState, pLevel, pPos, pOldState, pIsMoving);
     }
 
     @Override
@@ -93,13 +109,14 @@ public class GasTankBlock extends Block implements INodeBlock, IWrenchable, IBE<
             }
             state = state.setValue(LARGE, false);
         }
-        InteractionResult onWrenched = IWrenchable.super.onWrenched(state, context);
-        return onWrenched;
+        return IWrenchable.super.onWrenched(state, context);
     }
 
     @Override
     public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean pIsMoving) {
-        nodeRemove(state, world, pos, newState, pIsMoving);
+        if (!state.is(newState.getBlock())) {
+            VesselNodes.onRemoved(world, pos, state);
+        }
         if (state.hasBlockEntity() && (state.getBlock() != newState.getBlock() || !newState.hasBlockEntity())) {
             BlockEntity be = world.getBlockEntity(pos);
             if (!(be instanceof GasTankBlockEntity gasTankBE))
@@ -117,32 +134,6 @@ public class GasTankBlock extends Block implements INodeBlock, IWrenchable, IBE<
     @Override
     public BlockEntityType<? extends GasTankBlockEntity> getBlockEntityType() {
         return GasworksBlockEntityTypes.GAS_TANK.get();
-    }
-
-    @Override
-    public void nodePlace(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState oldState, boolean isMoving) {
-        if (level.isClientSide) return;
-        if (state.isAir() || !(state.getBlock() instanceof INodeBlock)) return;
-        withBlockEntityDo(level, pos, blockEntity -> {
-            if (blockEntity.isController()) {
-                double size = (double) (blockEntity.getWidth() * blockEntity.getWidth() * blockEntity.getHeight());
-                DuctNodePos nodePos = blockEntity.getDuctNodePosition();
-                Gasworks.getKelvin(level).removeNode(nodePos);
-                Gasworks.getKelvin(level).addNode(nodePos, new PipeDuctNode(nodePos, NodeBehaviorType.PIPE, new HashSet<>(), size, 16375049.0, 1478.0, 80.0, 44.9));
-            }
-        });
-    }
-
-    @Override
-    public void nodeRemove(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState newState, boolean isMoving) {
-        if (level.isClientSide) return;
-        BlockEntity be = level.getBlockEntity(pos);
-        if (be instanceof GasTankBlockEntity gasTankBE) {
-            DuctNetwork<?> kelvin = Gasworks.getKelvin(level);
-            if (kelvin != null && gasTankBE.isController()) {
-                kelvin.removeNode(gasTankBE.getDuctNodePosition());
-            }
-        }
     }
 
     @Nullable
