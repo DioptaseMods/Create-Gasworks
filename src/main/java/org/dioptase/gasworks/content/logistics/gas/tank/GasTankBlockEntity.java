@@ -2,30 +2,24 @@ package org.dioptase.gasworks.content.logistics.gas.tank;
 
 import com.simibubi.create.api.connectivity.ConnectivityHandler;
 import com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer;
-import net.createmod.catnip.data.Iterate;
+import cute.ame.celsius.Fluid.Data.FluidNodeStore;
+import cute.ame.celsius.Fluid.Data.SpeciesTable;
+import cute.ame.celsius.Fluid.Helper.VesselNodes;
+import cute.ame.celsius.Fluid.Level.FluidLevelData;
+import cute.ame.celsius.Fluid.Registry.FluidSpecies;
 import net.createmod.catnip.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import org.dioptase.gasworks.Gasworks;
-import org.dioptase.gasworks.content.logistics.gas.duct.GasDuctBlockEntity;
-import org.dioptase.gasworks.util.kelvin.GasworksNodeBlockEntity;
-import org.jetbrains.annotations.NotNull;
-import org.valkyrienskies.kelvin.api.DuctNetwork;
-import org.valkyrienskies.kelvin.api.DuctNode;
-import org.valkyrienskies.kelvin.api.DuctNodePos;
-import org.valkyrienskies.kelvin.api.NodeBehaviorType;
-import org.valkyrienskies.kelvin.api.nodes.PipeDuctNode;
-import org.valkyrienskies.kelvin.util.KelvinExtensions;
-
-import java.util.HashSet;
+import org.dioptase.gasworks.util.celsius.GasworksNodeBlockEntity;
 
 public class GasTankBlockEntity extends GasworksNodeBlockEntity implements IMultiBlockEntityContainer {
 
@@ -71,40 +65,6 @@ public class GasTankBlockEntity extends GasworksNodeBlockEntity implements IMult
     }
 
     @Override
-    public @NotNull DuctNodePos getDuctNodePosition() {
-        BlockPos ctrl = getController();
-        if (ctrl == null) ctrl = this.worldPosition;
-        if (this.level != null) {
-            return KelvinExtensions.toDuctNodePos(ctrl, this.level.dimension().location());
-        }
-        return KelvinExtensions.toDuctNodePos(ctrl);
-    }
-
-    @Override
-    protected boolean isNodeActive() {
-        return isController();
-    }
-
-    @Override
-    public void lazyTick() {
-        super.lazyTick();
-        if (level != null && !level.isClientSide() && isController()) {
-            DuctNetwork<?> kelvin = Gasworks.getKelvin(level);
-            if (kelvin != null) {
-                DuctNodePos ductPos = getDuctNodePosition();
-                DuctNode node = kelvin.getNodeAt(ductPos);
-                double expectedVolume = (double) (getWidth() * getWidth() * getHeight());
-                if (node == null) {
-                    kelvin.addNode(ductPos, new PipeDuctNode(ductPos, NodeBehaviorType.PIPE, new HashSet<>(), expectedVolume, 16375049.0, 1478.0, 80.0, 44.9));
-                } else if (node.getVolume() != expectedVolume) {
-                    kelvin.removeNode(ductPos);
-                    kelvin.addNode(ductPos, new PipeDuctNode(ductPos, NodeBehaviorType.PIPE, new HashSet<>(), expectedVolume, 16375049.0, 1478.0, 80.0, 44.9));
-                }
-            }
-        }
-    }
-
-    @Override
     public BlockPos getController() {
         return isController() ? worldPosition : controller;
     }
@@ -113,6 +73,8 @@ public class GasTankBlockEntity extends GasworksNodeBlockEntity implements IMult
     public GasTankBlockEntity getControllerBE() {
         if (isController())
             return this;
+        if (level == null || controller == null)
+            return null;
         BlockEntity blockEntity = level.getBlockEntity(controller);
         if (blockEntity instanceof GasTankBlockEntity)
             return (GasTankBlockEntity) blockEntity;
@@ -121,24 +83,69 @@ public class GasTankBlockEntity extends GasworksNodeBlockEntity implements IMult
 
     @Override
     public boolean isController() {
-        return controller == null || worldPosition.getX() == controller.getX()
-                && worldPosition.getY() == controller.getY() && worldPosition.getZ() == controller.getZ();
+        return controller == null || (worldPosition.getX() == controller.getX()
+                && worldPosition.getY() == controller.getY() && worldPosition.getZ() == controller.getZ());
+    }
+
+    @Override
+    protected boolean isNodeActive() {
+        return isController();
+    }
+
+    @Override
+    public long getNodeHandle() {
+        if (!isController()) {
+            GasTankBlockEntity ctrl = getControllerBE();
+            if (ctrl != null) {
+                return ctrl.getNodeHandle();
+            }
+        }
+        return this.nodeHandle;
+    }
+
+    @Override
+    public void setNodeHandle(long handle) {
+        if (isController()) {
+            super.setNodeHandle(handle);
+        } else {
+            GasTankBlockEntity ctrl = getControllerBE();
+            if (ctrl != null) {
+                ctrl.setNodeHandle(handle);
+            }
+        }
     }
 
     @Override
     public void setController(BlockPos controller) {
-        if (level != null && !level.isClientSide() && !controller.equals(this.controller)) {
-            if (isController()) {
-                DuctNetwork<?> kelvin = Gasworks.getKelvin(level);
-                if (kelvin != null) {
-                    kelvin.removeNode(KelvinExtensions.toDuctNodePos(worldPosition, level.dimension().location()));
-                }
-            }
-        }
         if (level != null && level.isClientSide() && !isVirtual())
             return;
         if (controller.equals(this.controller))
             return;
+
+        // When becoming a slave, transfer any remaining gas to controller and destroy local node
+        if (level instanceof ServerLevel serverLevel && this.nodeHandle != -1L) {
+            FluidLevelData data = FluidLevelData.get(serverLevel);
+            int oldNodeId = data.store().resolve(this.nodeHandle);
+            if (oldNodeId != FluidNodeStore.INVALID) {
+                BlockEntity ctrlEntity = level.getBlockEntity(controller);
+                if (ctrlEntity instanceof GasTankBlockEntity ctrlBE) {
+                    int ctrlNodeId = data.store().resolve(ctrlBE.getNodeHandle());
+                    if (ctrlNodeId != FluidNodeStore.INVALID && ctrlNodeId != oldNodeId) {
+                        SpeciesTable table = FluidSpecies.active();
+                        for (int s = 0; s < table.size(); s++) {
+                            float amt = data.store().amount(oldNodeId, s);
+                            if (amt > 0) {
+                                data.store().add(ctrlNodeId, s, amt);
+                            }
+                        }
+                        data.touch(ctrlNodeId);
+                    }
+                }
+                data.store().destroy(oldNodeId);
+            }
+            this.nodeHandle = -1L;
+        }
+
         this.controller = controller;
         invalidateCapabilities();
         setChanged();
@@ -160,16 +167,40 @@ public class GasTankBlockEntity extends GasworksNodeBlockEntity implements IMult
             getLevel().setBlock(worldPosition, state, Block.UPDATE_CLIENTS | Block.UPDATE_INVISIBLE | Block.UPDATE_KNOWN_SHAPE);
         }
 
-        DuctNetwork<?> kelvin = Gasworks.getKelvin(level);
-        if (kelvin != null) {
-            DuctNodePos ductPos = KelvinExtensions.toDuctNodePos(worldPosition, level.dimension().location());
-            kelvin.removeNode(ductPos);
-            kelvin.addNode(ductPos, new PipeDuctNode(ductPos, NodeBehaviorType.PIPE, new HashSet<>(), 1.0, 16375049.0, 1478.0, 80.0, 44.9));
+        if (level instanceof ServerLevel serverLevel) {
+            FluidLevelData data = FluidLevelData.get(serverLevel);
+            if (!keepContents) {
+                if (this.nodeHandle != -1L) {
+                    int oldNodeId = data.store().resolve(this.nodeHandle);
+                    if (oldNodeId != FluidNodeStore.INVALID) {
+                        data.store().destroy(oldNodeId);
+                    }
+                    this.nodeHandle = -1L;
+                }
+            }
+            if (this.nodeHandle == -1L) {
+                VesselNodes.onLoaded(serverLevel, worldPosition, this);
+            }
+            data.graph().invalidate();
         }
 
         invalidateCapabilities();
         setChanged();
         sendData();
+    }
+
+    @Override
+    public void remove() {
+        if (this.level instanceof ServerLevel serverLevel) {
+            if (isController() && this.nodeHandle != -1L) {
+                FluidLevelData data = FluidLevelData.get(serverLevel);
+                int nodeId = data.store().resolve(this.nodeHandle);
+                if (nodeId != FluidNodeStore.INVALID) {
+                    data.store().destroy(nodeId);
+                }
+            }
+        }
+        super.remove();
     }
 
     @Override
@@ -211,8 +242,10 @@ public class GasTankBlockEntity extends GasworksNodeBlockEntity implements IMult
         if (!isController())
             compound.put("Controller", NbtUtils.writeBlockPos(controller));
 
-        compound.putInt("Size", radius);
-        compound.putInt("Length", length);
+        if (isController()) {
+            compound.putInt("Size", radius);
+            compound.putInt("Length", length);
+        }
 
         super.write(compound, registries, clientPacket);
     }
@@ -234,54 +267,35 @@ public class GasTankBlockEntity extends GasworksNodeBlockEntity implements IMult
             level.setBlock(getBlockPos(), state.setValue(GasTankBlock.LARGE, radius > 2), Block.UPDATE_CLIENTS | Block.UPDATE_INVISIBLE);
         }
 
-        // Synchronize controller's Kelvin node with the new multiblock volume
-        if (level != null && !level.isClientSide()) {
-            DuctNetwork<?> kelvin = Gasworks.getKelvin(level);
-            if (kelvin != null) {
-                DuctNodePos ductPos = getDuctNodePosition();
-                double totalVolume = (double) (getWidth() * getWidth() * getHeight());
-                kelvin.removeNode(ductPos);
-                kelvin.addNode(ductPos, new PipeDuctNode(ductPos, NodeBehaviorType.PIPE, new HashSet<>(), totalVolume, 16375049.0, 1478.0, 80.0, 44.9));
-            }
-            notifyConnectedDucts();
-        }
-        invalidateCapabilities();
-        setChanged();
-    }
+        if (level instanceof ServerLevel serverLevel) {
+            FluidLevelData data = FluidLevelData.get(serverLevel);
 
-    public void notifyConnectedDucts() {
-        if (level == null || level.isClientSide()) return;
-        int width = getWidth();
-        int height = getHeight();
-        Direction.Axis axis = getMainConnectionAxis();
-        for (int l = 0; l < height; l++) {
-            for (int w1 = 0; w1 < width; w1++) {
-                for (int w2 = 0; w2 < width; w2++) {
-                    BlockPos partPos = switch (axis) {
-                        case X -> worldPosition.offset(l, w1, w2);
-                        case Y -> worldPosition.offset(w1, l, w2);
-                        case Z -> worldPosition.offset(w1, w2, l);
-                    };
-                    for (Direction dir : Iterate.directions) {
-                        BlockEntity be = level.getBlockEntity(partPos.relative(dir));
-                        if (be instanceof GasDuctBlockEntity duct) {
-                            duct.syncEdges();
-                        }
+            if (isController()) {
+                int totalBlocks = this.radius * this.radius * this.length;
+                float totalVolumeLitres = totalBlocks * 1000.0f;
+
+                int nodeId = data.store().resolve(this.nodeHandle);
+                if (nodeId == FluidNodeStore.INVALID) {
+                    nodeId = data.store().create(totalVolumeLitres, cute.ame.celsius.Core.Thermal.Ambient.of(serverLevel).temperatureK());
+                    this.nodeHandle = data.store().handle(nodeId);
+                } else {
+                    data.store().setVolume(nodeId, totalVolumeLitres);
+                    data.touch(nodeId);
+                }
+                data.graph().invalidate();
+            } else {
+                if (this.nodeHandle != -1L) {
+                    int oldNodeId = data.store().resolve(this.nodeHandle);
+                    if (oldNodeId != FluidNodeStore.INVALID) {
+                        data.store().destroy(oldNodeId);
                     }
+                    this.nodeHandle = -1L;
                 }
             }
         }
-    }
 
-    @Override
-    public void destroy() {
-        if (level != null && !level.isClientSide() && isController()) {
-            DuctNetwork<?> kelvin = Gasworks.getKelvin(level);
-            if (kelvin != null) {
-                kelvin.removeNode(getDuctNodePosition());
-            }
-        }
-        super.destroy();
+        invalidateCapabilities();
+        setChanged();
     }
 
     @Override
@@ -306,7 +320,7 @@ public class GasTankBlockEntity extends GasworksNodeBlockEntity implements IMult
 
     @Override
     public int getWidth() {
-        if (isController() || radius > 1)
+        if (isController())
             return radius;
         GasTankBlockEntity controllerBE = getControllerBE();
         return controllerBE != null ? controllerBE.getWidth() : radius;
@@ -314,19 +328,19 @@ public class GasTankBlockEntity extends GasworksNodeBlockEntity implements IMult
 
     @Override
     public int getHeight() {
-        if (isController() || length > 1)
+        if (isController())
             return length;
         GasTankBlockEntity controllerBE = getControllerBE();
         return controllerBE != null ? controllerBE.getHeight() : length;
     }
 
     @Override
-    public void setHeight(int height) {
-        this.length = height;
+    public void setWidth(int width) {
+        this.radius = width;
     }
 
     @Override
-    public void setWidth(int width) {
-        this.radius = width;
+    public void setHeight(int height) {
+        this.length = height;
     }
 }
