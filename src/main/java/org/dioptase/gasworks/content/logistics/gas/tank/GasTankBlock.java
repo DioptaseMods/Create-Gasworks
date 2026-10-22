@@ -4,7 +4,6 @@ import com.simibubi.create.api.connectivity.ConnectivityHandler;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 import cute.ame.celsius.Fluid.Block.IFluidVesselBlock;
-import cute.ame.celsius.Fluid.Helper.VesselNodes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -25,6 +24,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.neoforged.neoforge.common.util.DeferredSoundType;
 import org.dioptase.gasworks.registry.GasworksBlockEntityTypes;
+import org.dioptase.gasworks.util.celsius.GasworksVesselNodes;
 import org.jetbrains.annotations.Nullable;
 
 public class GasTankBlock extends Block implements IFluidVesselBlock, IWrenchable, IBE<GasTankBlockEntity> {
@@ -115,7 +115,7 @@ public class GasTankBlock extends Block implements IFluidVesselBlock, IWrenchabl
     @Override
     public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean pIsMoving) {
         if (!state.is(newState.getBlock())) {
-            VesselNodes.onRemoved(world, pos, state);
+            GasworksVesselNodes.onRemoved(world, pos, state);
         }
         if (state.hasBlockEntity() && (state.getBlock() != newState.getBlock() || !newState.hasBlockEntity())) {
             BlockEntity be = world.getBlockEntity(pos);

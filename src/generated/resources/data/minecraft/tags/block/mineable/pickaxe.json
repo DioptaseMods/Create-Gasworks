@@ -1,6 +1,7 @@
 {
   "values": [
     "create_gasworks:gas_tank",
+    "create_gasworks:industrial_casing",
     "create_gasworks:industrial_iron_duct",
     "create_gasworks:copper_duct"
   ]

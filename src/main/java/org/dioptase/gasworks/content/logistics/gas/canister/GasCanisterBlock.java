@@ -2,12 +2,12 @@ package org.dioptase.gasworks.content.logistics.gas.canister;
 
 import com.simibubi.create.foundation.block.IBE;
 import cute.ame.celsius.Fluid.Block.IFluidVesselBlock;
-import cute.ame.celsius.Fluid.Helper.VesselNodes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import org.dioptase.gasworks.util.celsius.GasworksVesselNodes;
 
 public class GasCanisterBlock extends Block implements IBE<GasCanisterBlockEntity>, IFluidVesselBlock {
     public GasCanisterBlock(Properties properties) {
@@ -37,7 +37,7 @@ public class GasCanisterBlock extends Block implements IBE<GasCanisterBlockEntit
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock())) {
-            VesselNodes.onRemoved(level, pos, state);
+            GasworksVesselNodes.onRemoved(level, pos, state);
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }

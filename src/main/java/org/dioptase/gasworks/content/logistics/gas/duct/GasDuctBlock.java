@@ -13,7 +13,7 @@ import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import cute.ame.celsius.Fluid.Block.IFluidVesselBlock;
 import cute.ame.celsius.Fluid.Helper.Airtight;
-import cute.ame.celsius.Fluid.Helper.VesselNodes;
+import org.dioptase.gasworks.util.celsius.GasworksVesselNodes;
 import cute.ame.celsius.Fluid.Level.FluidLevelData;
 import cute.ame.celsius.Fluid.Level.RoomLevelData;
 import net.createmod.catnip.data.Iterate;
@@ -222,11 +222,11 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
         boolean blockTypeChanged = state.getBlock() != newState.getBlock();
         if (state != newState && !isMoving)
             removeBracket(world, pos, true).ifPresent(stack -> Block.popResource(world, pos, stack));
+        if (!state.is(newState.getBlock())) {
+            GasworksVesselNodes.onRemoved(world, pos, state);
+        }
         if (state.hasBlockEntity() && (blockTypeChanged || !newState.hasBlockEntity()))
             world.removeBlockEntity(pos);
-        if (!state.is(newState.getBlock())) {
-            VesselNodes.onRemoved(world, pos, state);
-        }
     }
 
     @Override

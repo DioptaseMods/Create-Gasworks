@@ -2,6 +2,8 @@ package org.dioptase.gasworks.registry;
 
 import com.simibubi.create.AllMountedStorageTypes;
 import com.simibubi.create.Create;
+import com.simibubi.create.content.decoration.encasing.CasingBlock;
+import com.simibubi.create.content.decoration.encasing.EncasedCTBehaviour;
 import com.simibubi.create.foundation.data.AssetLookup;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.data.SharedProperties;
@@ -17,6 +19,7 @@ import org.dioptase.gasworks.content.logistics.gas.tank.GasTankItem;
 import org.dioptase.gasworks.foundation.data.BlockStateGen;
 
 import static com.simibubi.create.api.contraption.storage.item.MountedItemStorageType.mountedItemStorage;
+import static com.simibubi.create.foundation.data.CreateRegistrate.casingConnectivity;
 import static com.simibubi.create.foundation.data.CreateRegistrate.connectedTextures;
 import static com.simibubi.create.foundation.data.ModelGen.customItemModel;
 import static com.simibubi.create.foundation.data.TagGen.pickaxeOnly;
@@ -38,6 +41,15 @@ public class GasworksBlocks {
             .transform(mountedItemStorage(AllMountedStorageTypes.VAULT))
             .item(GasTankItem::new)
             .build()
+            .register();
+
+    public static final BlockEntry<CasingBlock> INDUSTRIAL_CASING = REGISTRATE.block("industrial_casing", CasingBlock::new)
+            .blockstate((ctx, prov) -> prov.simpleBlock(ctx.getEntry()))
+            .initialProperties(SharedProperties::softMetal)
+            .transform(pickaxeOnly())
+            .onRegister(connectedTextures(() -> new EncasedCTBehaviour(GasworksPartialModels.INDUSTRIAL_CASING)))
+            .onRegister(casingConnectivity((block, cc) -> cc.makeCasing(block, GasworksPartialModels.INDUSTRIAL_CASING)))
+            .simpleItem()
             .register();
 
     public static final BlockEntry<GasDuctBlock> INDUSTRIAL_IRON_DUCT = REGISTRATE.block("industrial_iron_duct", GasDuctBlock::industrialIron)
