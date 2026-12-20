@@ -3,6 +3,8 @@
     "create_gasworks:gas_tank",
     "create_gasworks:industrial_casing",
     "create_gasworks:industrial_iron_duct",
-    "create_gasworks:copper_duct"
+    "create_gasworks:copper_duct",
+    "create_gasworks:large_turbine_casing",
+    "create_gasworks:turbine_casing"
   ]
 }

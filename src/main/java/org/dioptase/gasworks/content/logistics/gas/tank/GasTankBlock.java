@@ -4,17 +4,19 @@ import com.simibubi.create.api.connectivity.ConnectivityHandler;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 import cute.ame.celsius.Fluid.Block.IFluidVesselBlock;
+import cute.ame.celsius.Fluid.Level.FluidLevelData;
+import net.createmod.catnip.data.Iterate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.protocol.game.DebugPackets;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,17 +25,41 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.neoforged.neoforge.common.util.DeferredSoundType;
+import org.dioptase.gasworks.content.logistics.gas.duct.GasDuctBlock;
 import org.dioptase.gasworks.registry.GasworksBlockEntityTypes;
 import org.dioptase.gasworks.util.celsius.GasworksVesselNodes;
 import org.jetbrains.annotations.Nullable;
 
+import static net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION;
+
 public class GasTankBlock extends Block implements IFluidVesselBlock, IWrenchable, IBE<GasTankBlockEntity> {
     public static final Property<Direction.Axis> HORIZONTAL_AXIS = BlockStateProperties.HORIZONTAL_AXIS;
     public static final BooleanProperty LARGE = BooleanProperty.create("large");
+    public static final BooleanProperty NORTH;
+    public static final BooleanProperty EAST;
+    public static final BooleanProperty SOUTH;
+    public static final BooleanProperty WEST;
+    public static final BooleanProperty UP;
+    public static final BooleanProperty DOWN;
+    static {
+        NORTH = BlockStateProperties.NORTH;
+        EAST = BlockStateProperties.EAST;
+        SOUTH = BlockStateProperties.SOUTH;
+        WEST = BlockStateProperties.WEST;
+        UP = BlockStateProperties.UP;
+        DOWN = BlockStateProperties.DOWN;
+    }
 
     public GasTankBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(LARGE, false));
+        registerDefaultState(defaultBlockState().setValue(LARGE, false)
+                .setValue(NORTH, false)
+                .setValue(EAST, false)
+                .setValue(SOUTH, false)
+                .setValue(WEST, false)
+                .setValue(UP, false)
+                .setValue(DOWN, false)
+        );
     }
 
     // --- IFluidVesselBlock implementation ---
@@ -60,17 +86,30 @@ public class GasTankBlock extends Block implements IFluidVesselBlock, IWrenchabl
 
     @Override
     public int ports(BlockState state) {
-        return IFluidVesselBlock.ALL_PORTS;
+        int mask = 0;
+        for (Direction dir : Iterate.directions) {
+            if (isOpenAt(state, dir)) {
+                mask |= IFluidVesselBlock.port(dir);
+            }
+        }
+        return mask;
+    }
+
+    private boolean isOpenAt(BlockState state, Direction dir) {
+        return state.getValue(PROPERTY_BY_DIRECTION.get(dir));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> pBuilder) {
-        pBuilder.add(HORIZONTAL_AXIS, LARGE);
+        pBuilder.add(HORIZONTAL_AXIS, LARGE, NORTH, EAST, SOUTH, WEST, UP, DOWN);
         super.createBlockStateDefinition(pBuilder);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext pContext) {
+        BlockState axis = this.defaultBlockState()
+                .setValue(HORIZONTAL_AXIS, pContext.getHorizontalDirection()
+                        .getAxis());
         if (pContext.getPlayer() == null || !pContext.getPlayer()
                 .isShiftKeyDown()) {
             BlockState placedOn = pContext.getLevel()
@@ -79,12 +118,38 @@ public class GasTankBlock extends Block implements IFluidVesselBlock, IWrenchabl
                                     .getOpposite()));
             Direction.Axis preferredAxis = getTankBlockAxis(placedOn);
             if (preferredAxis != null)
-                return this.defaultBlockState()
+                axis = this.defaultBlockState()
                         .setValue(HORIZONTAL_AXIS, preferredAxis);
         }
-        return this.defaultBlockState()
-                .setValue(HORIZONTAL_AXIS, pContext.getHorizontalDirection()
-                        .getAxis());
+
+        return updateBlockState(axis, null, pContext.getLevel(), pContext.getClickedPos());
+    }
+
+    @Override
+    protected void neighborChanged(BlockState state, Level world, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
+        if (world.isClientSide)
+            return;
+        DebugPackets.sendNeighborsUpdatePacket(world, pos);
+
+        Direction d = Direction.fromDelta(neighborPos.getX() - pos.getX(), neighborPos.getY() - pos.getY(), neighborPos.getZ() - pos.getZ());
+        if (d != null) {
+            BlockState neighborState = world.getBlockState(neighborPos);
+            boolean canConnect = canConnectTo(world, neighborPos, neighborState, d);
+            boolean currentlyOpen = isOpenAt(state, d);
+
+            if (canConnect != currentlyOpen) {
+                BlockState updated = updateBlockState(state,null, world, pos);
+                if (updated != state) {
+                    world.setBlock(pos, updated, Block.UPDATE_ALL);
+                    if (world instanceof ServerLevel serverLevel) {
+                        FluidLevelData data = FluidLevelData.getIfPresent(serverLevel);
+                        if (data != null) {
+                            data.graph().invalidate();
+                        }
+                    }
+                }
+            }
+        }
     }
 
     @Override
@@ -94,6 +159,20 @@ public class GasTankBlock extends Block implements IFluidVesselBlock, IWrenchabl
         if (pIsMoving)
             return;
         withBlockEntityDo(pLevel, pPos, GasTankBlockEntity::updateConnectivity);
+    }
+
+    public static boolean canConnectTo(BlockAndTintGetter world, BlockPos neighbourPos, BlockState neighbour, Direction direction) {
+        return GasDuctBlock.isDuct(neighbour) && GasDuctBlock.isOpenAt(neighbour, direction.getOpposite());
+    }
+
+    public BlockState updateBlockState(BlockState state, @Nullable Direction ignore,
+                                       BlockAndTintGetter world, BlockPos pos) {
+        for (Direction d : Iterate.directions)
+            if (d != ignore) {
+                boolean shouldConnect = canConnectTo(world, pos.relative(d), world.getBlockState(pos.relative(d)), d);
+                state = state.setValue(PROPERTY_BY_DIRECTION.get(d), shouldConnect);
+            }
+        return state;
     }
 
     @Override
@@ -160,11 +239,6 @@ public class GasTankBlock extends Block implements IFluidVesselBlock, IWrenchabl
     public BlockState mirror(BlockState state, Mirror mirrorIn) {
         return state;
     }
-
-    public static final SoundType SILENCED_METAL =
-            new DeferredSoundType(0.1F, 1.5F, () -> SoundEvents.NETHERITE_BLOCK_BREAK, () -> SoundEvents.NETHERITE_BLOCK_STEP,
-                    () -> SoundEvents.NETHERITE_BLOCK_PLACE, () -> SoundEvents.NETHERITE_BLOCK_HIT,
-                    () -> SoundEvents.NETHERITE_BLOCK_FALL);
 
     public static boolean isGasTank(BlockState state) {
         return state.getBlock() instanceof GasTankBlock;

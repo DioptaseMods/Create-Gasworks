@@ -3,6 +3,8 @@
   "block.create_gasworks.gas_tank": "Gas Tank",
   "block.create_gasworks.industrial_casing": "Industrial Casing",
   "block.create_gasworks.industrial_iron_duct": "Industrial Iron Duct",
+  "block.create_gasworks.large_turbine_casing": "Large Turbine Casing",
+  "block.create_gasworks.turbine_casing": "Turbine Casing",
   "item.create_gasworks.hand_pump": "Hand Pump",
   "item.create_gasworks.node_inspector": "Node Inspector"
 }

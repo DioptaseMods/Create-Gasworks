@@ -1,0 +1,6 @@
+{
+	"parent": "create_gasworks:block/turbine_blades/textures",
+	"loader": "neoforge:obj",
+	"flip_v": true,
+	"model": "create_gasworks:models/block/turbine_blades/turbine_blades.obj"
+}

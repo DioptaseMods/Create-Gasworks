@@ -62,6 +62,8 @@ public class GasTankCTBehaviour extends ConnectedTextureBehaviour.Base {
     @Override
     public boolean connectsTo(BlockState state, BlockState other, BlockAndTintGetter reader, BlockPos pos,
                               BlockPos otherPos, Direction face) {
-        return state == other && ConnectivityHandler.isConnected(reader, pos, otherPos);
+        boolean same = GasTankBlock.isGasTank(other) && GasTankBlock.getTankBlockAxis(state) == GasTankBlock.getTankBlockAxis(other)
+                && GasTankBlock.isLarge(state) == GasTankBlock.isLarge(other);
+        return same && ConnectivityHandler.isConnected(reader, pos, otherPos);
     }
 }

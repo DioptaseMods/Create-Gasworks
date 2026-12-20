@@ -272,10 +272,6 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
         return state.getBlock() instanceof GasDuctBlock;
     }
 
-    public static boolean isPipe(BlockState state) {
-        return isDuct(state);
-    }
-
     public static boolean canConnectTo(BlockAndTintGetter world, BlockPos neighbourPos, BlockState neighbour,
                                        Direction direction) {
         BracketedBlockEntityBehaviour bracket =

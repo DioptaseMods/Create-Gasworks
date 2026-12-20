@@ -10,6 +10,7 @@ import com.simibubi.create.foundation.data.SharedProperties;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import org.dioptase.gasworks.content.logistics.gas.duct.GasDuctAttachmentModel;
 import org.dioptase.gasworks.content.logistics.gas.duct.GasDuctBlock;
@@ -33,10 +34,10 @@ public class GasworksBlocks {
                     .explosionResistance(1200))
             .transform(pickaxeOnly())
             .blockstate((c, p) -> p.getVariantBuilder(c.get())
-                    .forAllStates(s -> ConfiguredModel.builder()
+                    .forAllStatesExcept(s -> ConfiguredModel.builder()
                             .modelFile(AssetLookup.standardModel(c, p))
                             .rotationY(s.getValue(GasTankBlock.HORIZONTAL_AXIS) == Direction.Axis.X ? 90 : 0)
-                            .build()))
+                            .build(), GasTankBlock.NORTH, GasTankBlock.EAST, GasTankBlock.SOUTH, GasTankBlock.WEST, GasTankBlock.UP, GasTankBlock.DOWN))
             .onRegister(connectedTextures(GasTankCTBehaviour::new))
             .transform(mountedItemStorage(AllMountedStorageTypes.VAULT))
             .item(GasTankItem::new)
@@ -70,6 +71,28 @@ public class GasworksBlocks {
             .onRegister(CreateRegistrate.blockModel(() -> GasDuctAttachmentModel::withAO))
             .item()
             .transform(customItemModel())
+            .register();
+
+    public static final BlockEntry<RotatedPillarBlock> LARGE_TURBINE_CASING = REGISTRATE.block("large_turbine_casing", RotatedPillarBlock::new)
+            .initialProperties(SharedProperties::softMetal)
+            .properties(p -> p.noOcclusion())
+            .transform(pickaxeOnly())
+            .blockstate((c, p) -> com.simibubi.create.foundation.data.BlockStateGen.axisBlock(c, p,
+                    s -> p.models().getExistingFile(p.modLoc("block/large_turbine_blades/block"))))
+            .item()
+            .model((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/large_turbine_blades/item")))
+            .build()
+            .register();
+
+    public static final BlockEntry<RotatedPillarBlock> TURBINE_CASING = REGISTRATE.block("turbine_casing", RotatedPillarBlock::new)
+            .initialProperties(SharedProperties::softMetal)
+            .properties(p -> p.noOcclusion())
+            .transform(pickaxeOnly())
+            .blockstate((c, p) -> com.simibubi.create.foundation.data.BlockStateGen.axisBlock(c, p,
+                    s -> p.models().getExistingFile(p.modLoc("block/turbine_blades/block"))))
+            .item()
+            .model((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/turbine_blades/item")))
+            .build()
             .register();
 
     public static void init() {}

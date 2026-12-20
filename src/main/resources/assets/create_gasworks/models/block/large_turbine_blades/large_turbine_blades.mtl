@@ -1,0 +1,8 @@
+# Made in Blockbench 5.2.2
+newmtl axis
+map_Kd #axis
+newmtl axis_top
+map_Kd #axis_top
+newmtl blade
+map_Kd #blade
+newmtl none

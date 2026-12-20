@@ -1,0 +1,10 @@
+{
+	"parent": "block/block",
+	"ambientocclusion": false,
+	"textures": {
+		"axis": "create:block/axis",
+		"axis_top": "create:block/axis_top",
+		"blade": "create_gasworks:block/large_turbine_blade",
+		"particle": "#blade"
+	}
+}
