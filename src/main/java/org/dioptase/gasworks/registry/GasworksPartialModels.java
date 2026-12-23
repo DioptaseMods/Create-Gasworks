@@ -23,8 +23,6 @@ public class GasworksPartialModels {
     public static final Map<DuctTier, Map<ComponentPartials, Map<Direction, PartialModel>>> GAS_DUCT_ATTACHMENTS =
             new EnumMap<>(DuctTier.class);
 
-    public static final CTSpriteShiftEntry INDUSTRIAL_CASING = omni("industrial_casing");
-
     static {
         for (DuctTier tier : DuctTier.values()) {
             String prefix = tier.getSerializedName() + "_duct";
@@ -45,24 +43,6 @@ public class GasworksPartialModels {
 
     private static PartialModel block(String path) {
         return PartialModel.of(Gasworks.asResource("block/" + path));
-    }
-
-    private static CTSpriteShiftEntry omni(String name) {
-        return getCT(AllCTTypes.OMNIDIRECTIONAL, name);
-    }
-
-    private static CTSpriteShiftEntry horizontal(String name) {
-        return getCT(AllCTTypes.HORIZONTAL, name);
-    }
-
-    private static CTSpriteShiftEntry getCT(CTType type, String blockTextureName, String connectedTextureName) {
-        return com.simibubi.create.foundation.block.connected.CTSpriteShifter.getCT(type,
-                ResourceLocation.fromNamespaceAndPath(Gasworks.MOD_ID, "block/" + blockTextureName),
-                ResourceLocation.fromNamespaceAndPath(Gasworks.MOD_ID, "block/" + connectedTextureName + "_connected"));
-    }
-
-    private static CTSpriteShiftEntry getCT(CTType type, String blockTextureName) {
-        return getCT(type, blockTextureName, blockTextureName);
     }
 
     public static void init() {

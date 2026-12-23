@@ -4,6 +4,8 @@ import com.simibubi.create.AllMountedStorageTypes;
 import com.simibubi.create.Create;
 import com.simibubi.create.content.decoration.encasing.CasingBlock;
 import com.simibubi.create.content.decoration.encasing.EncasedCTBehaviour;
+import com.simibubi.create.content.decoration.palettes.ConnectedPillarBlock;
+import com.simibubi.create.foundation.block.connected.RotatedPillarCTBehaviour;
 import com.simibubi.create.foundation.data.AssetLookup;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.data.SharedProperties;
@@ -48,8 +50,8 @@ public class GasworksBlocks {
             .blockstate((ctx, prov) -> prov.simpleBlock(ctx.getEntry()))
             .initialProperties(SharedProperties::softMetal)
             .transform(pickaxeOnly())
-            .onRegister(connectedTextures(() -> new EncasedCTBehaviour(GasworksPartialModels.INDUSTRIAL_CASING)))
-            .onRegister(casingConnectivity((block, cc) -> cc.makeCasing(block, GasworksPartialModels.INDUSTRIAL_CASING)))
+            .onRegister(connectedTextures(() -> new EncasedCTBehaviour(GasworksSpriteShifts.INDUSTRIAL_CASING)))
+            .onRegister(casingConnectivity((block, cc) -> cc.makeCasing(block, GasworksSpriteShifts.INDUSTRIAL_CASING)))
             .simpleItem()
             .register();
 
@@ -93,6 +95,13 @@ public class GasworksBlocks {
             .item()
             .model((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/turbine_blades/item")))
             .build()
+            .register();
+
+    public static final BlockEntry<ConnectedPillarBlock> HEAT_PIPES = REGISTRATE.block("heat_pipes", ConnectedPillarBlock::new)
+            .initialProperties(SharedProperties::copperMetal)
+            .transform(pickaxeOnly())
+            .onRegister(connectedTextures(() -> new RotatedPillarCTBehaviour(GasworksSpriteShifts.HEAT_PIPES, null)))
+            .simpleItem()
             .register();
 
     public static void init() {}

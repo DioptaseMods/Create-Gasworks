@@ -16,7 +16,7 @@ public class GasCanisterBlock extends Block implements IBE<GasCanisterBlockEntit
 
     @Override
     public float getVolumeLitres() {
-        return 100.0f;
+        return 1000.0f;
     }
 
     @Override
