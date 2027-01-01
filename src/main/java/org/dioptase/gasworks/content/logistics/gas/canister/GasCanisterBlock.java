@@ -4,13 +4,18 @@ import com.simibubi.create.foundation.block.IBE;
 import cute.ame.celsius.Fluid.Block.IFluidVesselBlock;
 import cute.ame.celsius.Fluid.Helper.VesselNodes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.dioptase.gasworks.registry.GasworksBlockEntityTypes;
 
 public class GasCanisterBlock extends Block implements IBE<GasCanisterBlockEntity>, IFluidVesselBlock {
+    private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 16, 14);
     public GasCanisterBlock(Properties properties) {
         super(properties);
     }
@@ -37,7 +42,7 @@ public class GasCanisterBlock extends Block implements IBE<GasCanisterBlockEntit
 
     @Override
     public int ports(BlockState state) {
-        return IFluidVesselBlock.super.ports(state);
+        return IFluidVesselBlock.port(Direction.UP);
     }
 
     @Override
@@ -51,6 +56,11 @@ public class GasCanisterBlock extends Block implements IBE<GasCanisterBlockEntit
             VesselNodes.onRemoved(level, pos, state);
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
     }
 
     @Override

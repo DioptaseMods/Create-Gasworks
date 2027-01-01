@@ -110,7 +110,7 @@ public class GasworksBlocks {
 
     public static final BlockEntry<GasCanisterBlock> GAS_CANISTER = REGISTRATE.block("gas_canister", GasCanisterBlock::new)
             .initialProperties(SharedProperties::softMetal)
-            .properties(p -> p.noOcclusion())
+            .properties(p -> p.noOcclusion().forceSolidOff())
             .transform(pickaxeOnly())
             .loot((lt, block) -> lt.add(block, lt.createSingleItemTable(block)
                     .apply(CopyComponentsFunction.copyComponents(
