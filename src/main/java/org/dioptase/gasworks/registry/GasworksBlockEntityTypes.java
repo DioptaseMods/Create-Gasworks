@@ -5,6 +5,8 @@ import org.dioptase.gasworks.content.logistics.gas.canister.GasCanisterBlockEnti
 import org.dioptase.gasworks.content.logistics.gas.duct.GasDuctBlockEntity;
 import org.dioptase.gasworks.content.logistics.gas.tank.GasTankBlockEntity;
 
+import java.util.Arrays;
+
 import static org.dioptase.gasworks.Gasworks.REGISTRATE;
 
 public class GasworksBlockEntityTypes {
@@ -26,9 +28,10 @@ public class GasworksBlockEntityTypes {
 
     public static final BlockEntityEntry<GasCanisterBlockEntity> GAS_CANISTER = REGISTRATE
             .blockEntity("gas_canister", GasCanisterBlockEntity::new)
-            .validBlock(
-                    GasworksBlocks.GAS_CANISTER
+            .validBlocks(
+                    GasworksBlocks.DYED_GAS_CANISTERS
             )
+            .validBlock(GasworksBlocks.GAS_CANISTER)
             .register();
 
     public static void init() {}

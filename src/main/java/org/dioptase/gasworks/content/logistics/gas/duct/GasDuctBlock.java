@@ -279,8 +279,8 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
         if (isDuct(neighbour))
             return bracket == null || !bracket.isBracketPresent()
                     || getStraightPipeAxis(neighbour) == direction.getAxis();
-        if (neighbour.getBlock() instanceof IFluidVesselBlock) {
-            return true;
+        if (neighbour.getBlock() instanceof IFluidVesselBlock vesselBlock) {
+            return vesselBlock.offersPort(world, neighbourPos, neighbour, direction.getOpposite());
         }
         return false;
     }
@@ -290,9 +290,7 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
         BlockState facingState = world.getBlockState(offsetPos);
         if (!isDuct(facingState))
             return true;
-        if (!canConnectTo(world, offsetPos, facingState, direction))
-            return true;
-        return false;
+        return !canConnectTo(world, offsetPos, facingState, direction);
     }
 
     public static boolean isOpenAt(BlockState state, Direction direction) {
@@ -358,7 +356,7 @@ public class GasDuctBlock extends PipeBlock implements SimpleWaterloggedBlock, I
             return AttachmentTypes.RIM;
         }
 
-        if (facingState.getBlock() instanceof IFluidVesselBlock) {
+        if (canConnectTo(world, offsetPos, facingState, direction)) {
             return AttachmentTypes.DRAIN;
         }
 

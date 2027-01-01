@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "create_gasworks:block/gas_canisters/cyan_gas_canister"
+    }
+  }
+}

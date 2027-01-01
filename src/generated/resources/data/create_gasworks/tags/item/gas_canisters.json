@@ -1,0 +1,21 @@
+{
+  "values": [
+    "create_gasworks:gas_canister",
+    "create_gasworks:white_gas_canister",
+    "create_gasworks:orange_gas_canister",
+    "create_gasworks:magenta_gas_canister",
+    "create_gasworks:light_blue_gas_canister",
+    "create_gasworks:yellow_gas_canister",
+    "create_gasworks:lime_gas_canister",
+    "create_gasworks:pink_gas_canister",
+    "create_gasworks:gray_gas_canister",
+    "create_gasworks:light_gray_gas_canister",
+    "create_gasworks:cyan_gas_canister",
+    "create_gasworks:purple_gas_canister",
+    "create_gasworks:blue_gas_canister",
+    "create_gasworks:brown_gas_canister",
+    "create_gasworks:green_gas_canister",
+    "create_gasworks:red_gas_canister",
+    "create_gasworks:black_gas_canister"
+  ]
+}

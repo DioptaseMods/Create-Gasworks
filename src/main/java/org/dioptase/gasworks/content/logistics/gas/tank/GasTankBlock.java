@@ -15,6 +15,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -93,6 +94,13 @@ public class GasTankBlock extends Block implements IFluidVesselBlock, IWrenchabl
             }
         }
         return mask;
+    }
+
+    @Override
+    public boolean offersPort(BlockGetter level, BlockPos pos, BlockState state, Direction face) {
+        BlockPos neighbor = pos.relative(face);
+        BlockState neighborState = level.getBlockState(neighbor);
+        return !GasTankBlock.isGasTank(neighborState);
     }
 
     private boolean isOpenAt(BlockState state, Direction dir) {

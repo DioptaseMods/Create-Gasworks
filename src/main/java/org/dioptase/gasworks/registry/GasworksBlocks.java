@@ -13,6 +13,7 @@ import com.tterrag.registrate.util.entry.BlockEntry;
 import cute.ame.celsius.Fluid.Registry.FluidComponents;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
@@ -112,15 +113,43 @@ public class GasworksBlocks {
             .initialProperties(SharedProperties::softMetal)
             .properties(p -> p.noOcclusion().forceSolidOff())
             .transform(pickaxeOnly())
+            .blockstate((c,p) -> com.simibubi.create.foundation.data.BlockStateGen.simpleBlock(c, p, s -> p.models().getExistingFile(p.modLoc("block/" + c.getName()))))
+
             .loot((lt, block) -> lt.add(block, lt.createSingleItemTable(block)
                     .apply(CopyComponentsFunction.copyComponents(
                                     CopyComponentsFunction.Source.BLOCK_ENTITY)
                             .include(FluidComponents.GAS_CONTENT.get()))
             ))
             .item(GasCanisterItem::new)
+            .tag(GasworksTags.GAS_CANISTERS)
             .properties(p -> p.stacksTo(16))
             .build()
             .register();
+
+    @SuppressWarnings("unchecked")
+    public static final BlockEntry<GasCanisterBlock>[] DYED_GAS_CANISTERS = new BlockEntry[DyeColor.values().length];
+
+    static {
+        for (DyeColor color: DyeColor.values()) {
+            DYED_GAS_CANISTERS[color.ordinal()] = REGISTRATE.block(color.getSerializedName() + "_gas_canister", GasCanisterBlock::new)
+                    .initialProperties(SharedProperties::softMetal)
+                    .properties(p -> p.noOcclusion().forceSolidOff())
+                    .transform(pickaxeOnly())
+                    .blockstate((c,p) -> com.simibubi.create.foundation.data.BlockStateGen.simpleBlock(c, p, s -> p.models().getExistingFile(p.modLoc("block/gas_canisters/" + c.getName()))))
+                    .loot((lt, block) -> lt.add(block, lt.createSingleItemTable(block)
+                            .apply(CopyComponentsFunction.copyComponents(
+                                            CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                    .include(FluidComponents.GAS_CONTENT.get()))
+                    ))
+                    .item(GasCanisterItem::new)
+                    .tag(GasworksTags.GAS_CANISTERS)
+                    .model((c,p) ->
+                            p.withExistingParent(c.getName(), p.modLoc("block/gas_canisters/" + c.getName())))
+                    .properties(p -> p.stacksTo(16))
+                    .build()
+                    .register();
+        }
+    }
 
     public static void init() {}
 }
