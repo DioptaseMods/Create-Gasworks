@@ -2,12 +2,13 @@ package org.dioptase.gasworks.content.logistics.gas.canister;
 
 import com.simibubi.create.foundation.block.IBE;
 import cute.ame.celsius.Fluid.Block.IFluidVesselBlock;
+import cute.ame.celsius.Fluid.Helper.VesselNodes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import org.dioptase.gasworks.util.celsius.GasworksVesselNodes;
+import org.dioptase.gasworks.registry.GasworksBlockEntityTypes;
 
 public class GasCanisterBlock extends Block implements IBE<GasCanisterBlockEntity>, IFluidVesselBlock {
     public GasCanisterBlock(Properties properties) {
@@ -35,9 +36,19 @@ public class GasCanisterBlock extends Block implements IBE<GasCanisterBlockEntit
     }
 
     @Override
+    public int ports(BlockState state) {
+        return IFluidVesselBlock.super.ports(state);
+    }
+
+    @Override
+    public boolean keepsGas(BlockState state) {
+        return true;
+    }
+
+    @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock())) {
-            GasworksVesselNodes.onRemoved(level, pos, state);
+            VesselNodes.onRemoved(level, pos, state);
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
@@ -49,6 +60,6 @@ public class GasCanisterBlock extends Block implements IBE<GasCanisterBlockEntit
 
     @Override
     public BlockEntityType<? extends GasCanisterBlockEntity> getBlockEntityType() {
-        return null;
+        return GasworksBlockEntityTypes.GAS_CANISTER.get();
     }
 }

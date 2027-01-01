@@ -6,6 +6,7 @@
     "create_gasworks:copper_duct",
     "create_gasworks:large_turbine_casing",
     "create_gasworks:turbine_casing",
-    "create_gasworks:heat_pipes"
+    "create_gasworks:heat_pipes",
+    "create_gasworks:gas_canister"
   ]
 }

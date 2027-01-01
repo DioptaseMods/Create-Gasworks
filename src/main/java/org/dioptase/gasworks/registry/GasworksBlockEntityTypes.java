@@ -1,6 +1,7 @@
 package org.dioptase.gasworks.registry;
 
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
+import org.dioptase.gasworks.content.logistics.gas.canister.GasCanisterBlockEntity;
 import org.dioptase.gasworks.content.logistics.gas.duct.GasDuctBlockEntity;
 import org.dioptase.gasworks.content.logistics.gas.tank.GasTankBlockEntity;
 
@@ -20,6 +21,13 @@ public class GasworksBlockEntityTypes {
             .blockEntity("gas_tank", GasTankBlockEntity::new)
             .validBlocks(
                     GasworksBlocks.GAS_TANK
+            )
+            .register();
+
+    public static final BlockEntityEntry<GasCanisterBlockEntity> GAS_CANISTER = REGISTRATE
+            .blockEntity("gas_canister", GasCanisterBlockEntity::new)
+            .validBlock(
+                    GasworksBlocks.GAS_CANISTER
             )
             .register();
 

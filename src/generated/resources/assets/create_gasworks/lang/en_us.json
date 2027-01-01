@@ -1,5 +1,6 @@
 {
   "block.create_gasworks.copper_duct": "Copper Duct",
+  "block.create_gasworks.gas_canister": "Gas Canister",
   "block.create_gasworks.gas_tank": "Gas Tank",
   "block.create_gasworks.heat_pipes": "Heat Pipes",
   "block.create_gasworks.industrial_casing": "Industrial Casing",

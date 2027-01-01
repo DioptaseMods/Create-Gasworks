@@ -10,10 +10,14 @@ import com.simibubi.create.foundation.data.AssetLookup;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.tterrag.registrate.util.entry.BlockEntry;
+import cute.ame.celsius.Fluid.Registry.FluidComponents;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
+import org.dioptase.gasworks.content.logistics.gas.canister.GasCanisterBlock;
+import org.dioptase.gasworks.content.logistics.gas.canister.GasCanisterItem;
 import org.dioptase.gasworks.content.logistics.gas.duct.GasDuctAttachmentModel;
 import org.dioptase.gasworks.content.logistics.gas.duct.GasDuctBlock;
 import org.dioptase.gasworks.content.logistics.gas.tank.GasTankBlock;
@@ -102,6 +106,20 @@ public class GasworksBlocks {
             .transform(pickaxeOnly())
             .onRegister(connectedTextures(() -> new RotatedPillarCTBehaviour(GasworksSpriteShifts.HEAT_PIPES, null)))
             .simpleItem()
+            .register();
+
+    public static final BlockEntry<GasCanisterBlock> GAS_CANISTER = REGISTRATE.block("gas_canister", GasCanisterBlock::new)
+            .initialProperties(SharedProperties::softMetal)
+            .properties(p -> p.noOcclusion())
+            .transform(pickaxeOnly())
+            .loot((lt, block) -> lt.add(block, lt.createSingleItemTable(block)
+                    .apply(CopyComponentsFunction.copyComponents(
+                                    CopyComponentsFunction.Source.BLOCK_ENTITY)
+                            .include(FluidComponents.GAS_CONTENT.get()))
+            ))
+            .item(GasCanisterItem::new)
+            .properties(p -> p.stacksTo(16))
+            .build()
             .register();
 
     public static void init() {}

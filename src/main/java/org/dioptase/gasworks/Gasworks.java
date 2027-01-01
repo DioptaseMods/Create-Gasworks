@@ -31,6 +31,7 @@ public class Gasworks {
         GasworksGases.init();
         GasworksSpriteShifts.init();
         GasworksCreativeModeTabs.register(modEventBus);
+        //GasworksDataComponents.register(modEventBus);
 
         // Register ourselves for server and other game events we are interested in.
         // Note that this is necessary if and only if we want *this* class (ExampleMod) to respond directly to events.

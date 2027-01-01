@@ -1,5 +1,6 @@
 package org.dioptase.gasworks.content.logistics.gas.canister;
 
+import cute.ame.celsius.Fluid.Data.SimpleGasContent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
