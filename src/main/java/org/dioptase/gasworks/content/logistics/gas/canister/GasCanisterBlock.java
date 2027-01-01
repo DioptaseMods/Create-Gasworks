@@ -1,5 +1,6 @@
 package org.dioptase.gasworks.content.logistics.gas.canister;
 
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 import cute.ame.celsius.Fluid.Block.IFluidVesselBlock;
 import cute.ame.celsius.Fluid.Helper.VesselNodes;
@@ -14,7 +15,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.dioptase.gasworks.registry.GasworksBlockEntityTypes;
 
-public class GasCanisterBlock extends Block implements IBE<GasCanisterBlockEntity>, IFluidVesselBlock {
+public class GasCanisterBlock extends Block implements IBE<GasCanisterBlockEntity>, IFluidVesselBlock, IWrenchable {
     private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 16, 14);
     public GasCanisterBlock(Properties properties) {
         super(properties);

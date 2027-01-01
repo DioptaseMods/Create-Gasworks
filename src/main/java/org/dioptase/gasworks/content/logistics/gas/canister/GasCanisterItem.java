@@ -35,6 +35,16 @@ public class GasCanisterItem extends BlockItem {
         return 1;
     }
 
+    //TODO: Remove literal components for translatable ones.
+    @Override
+    public Component getName(ItemStack stack) {
+        String name = super.getName(stack).getString();
+        if (!stack.has(FluidComponents.GAS_CONTENT.get())) {
+            return Component.literal("Empty " + name);
+        }
+        return Component.literal(name);
+    }
+
     @Override
     protected boolean updateCustomBlockEntityTag(BlockPos pos, Level level, @Nullable Player player, ItemStack stack, BlockState state) {
         MinecraftServer minecraftserver = level.getServer();
