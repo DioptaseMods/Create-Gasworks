@@ -1,7 +1,0 @@
-{
-  "variants": {
-    "": {
-      "model": "create_gasworks:block/gas_canisters/gray_gas_canister"
-    }
-  }
-}

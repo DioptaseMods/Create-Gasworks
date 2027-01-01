@@ -28,9 +28,6 @@ public class GasworksBlockEntityTypes {
 
     public static final BlockEntityEntry<GasCanisterBlockEntity> GAS_CANISTER = REGISTRATE
             .blockEntity("gas_canister", GasCanisterBlockEntity::new)
-            .validBlocks(
-                    GasworksBlocks.DYED_GAS_CANISTERS
-            )
             .validBlock(GasworksBlocks.GAS_CANISTER)
             .register();
 

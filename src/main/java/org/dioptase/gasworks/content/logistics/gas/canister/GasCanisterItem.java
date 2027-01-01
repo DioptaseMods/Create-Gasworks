@@ -63,6 +63,9 @@ public class GasCanisterItem extends BlockItem {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        if (!stack.getComponents().has(DataComponents.DYED_COLOR)) {
+            tooltipComponents.add(Component.translatable("tooltip.gasworks.dyeable").withStyle(ChatFormatting.GRAY).withStyle(ChatFormatting.ITALIC));
+        }
         if (stack.has(FluidComponents.GAS_CONTENT.get())) {
             SimpleGasContent gas = stack.get(FluidComponents.GAS_CONTENT.get());
             if (gas == null) {
