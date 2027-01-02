@@ -15,7 +15,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
@@ -23,6 +22,8 @@ import org.dioptase.gasworks.content.logistics.gas.canister.GasCanisterBlock;
 import org.dioptase.gasworks.content.logistics.gas.canister.GasCanisterItem;
 import org.dioptase.gasworks.content.logistics.gas.duct.GasDuctAttachmentModel;
 import org.dioptase.gasworks.content.logistics.gas.duct.GasDuctBlock;
+import org.dioptase.gasworks.content.logistics.gas.sensor.pressure_gauge.PressureGaugeBlock;
+import org.dioptase.gasworks.content.logistics.gas.sensor.thermometer.ThermometerBlock;
 import org.dioptase.gasworks.content.logistics.gas.tank.GasTankBlock;
 import org.dioptase.gasworks.content.logistics.gas.tank.GasTankCTBehaviour;
 import org.dioptase.gasworks.content.logistics.gas.tank.GasTankItem;
@@ -37,6 +38,16 @@ import static org.dioptase.gasworks.Gasworks.REGISTRATE;
 
 @SuppressWarnings("unused")
 public class GasworksBlocks {
+
+    public static final BlockEntry<CasingBlock> INDUSTRIAL_CASING = REGISTRATE.block("industrial_casing", CasingBlock::new)
+            .blockstate((ctx, prov) -> prov.simpleBlock(ctx.getEntry()))
+            .initialProperties(SharedProperties::softMetal)
+            .transform(pickaxeOnly())
+            .onRegister(connectedTextures(() -> new EncasedCTBehaviour(GasworksSpriteShifts.INDUSTRIAL_CASING)))
+            .onRegister(casingConnectivity((block, cc) -> cc.makeCasing(block, GasworksSpriteShifts.INDUSTRIAL_CASING)))
+            .simpleItem()
+            .register();
+
     public static final BlockEntry<GasTankBlock> GAS_TANK = REGISTRATE.block("gas_tank", GasTankBlock::new)
             .initialProperties(SharedProperties::netheriteMetal)
             .properties(p -> p
@@ -51,15 +62,6 @@ public class GasworksBlocks {
             .transform(mountedItemStorage(AllMountedStorageTypes.VAULT))
             .item(GasTankItem::new)
             .build()
-            .register();
-
-    public static final BlockEntry<CasingBlock> INDUSTRIAL_CASING = REGISTRATE.block("industrial_casing", CasingBlock::new)
-            .blockstate((ctx, prov) -> prov.simpleBlock(ctx.getEntry()))
-            .initialProperties(SharedProperties::softMetal)
-            .transform(pickaxeOnly())
-            .onRegister(connectedTextures(() -> new EncasedCTBehaviour(GasworksSpriteShifts.INDUSTRIAL_CASING)))
-            .onRegister(casingConnectivity((block, cc) -> cc.makeCasing(block, GasworksSpriteShifts.INDUSTRIAL_CASING)))
-            .simpleItem()
             .register();
 
     public static final BlockEntry<GasDuctBlock> INDUSTRIAL_IRON_DUCT = REGISTRATE.block("industrial_iron_duct", GasDuctBlock::industrialIron)
@@ -126,30 +128,24 @@ public class GasworksBlocks {
             .build()
             .register();
 
-    //@SuppressWarnings("unchecked")
-    //public static final BlockEntry<GasCanisterBlock>[] DYED_GAS_CANISTERS = new BlockEntry[DyeColor.values().length];
+    public static final BlockEntry<ThermometerBlock> THERMOMETER = REGISTRATE.block("thermometer", ThermometerBlock::new)
+            .initialProperties(SharedProperties::stone)
+            .transform(pickaxeOnly())
+            .blockstate(BlockStateGen.northFacing("block/thermometer/block"))
+            .item()
+            .model((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/thermometer/item")))
+            .build()
+            .register();
 
-    //static {
-    //    for (DyeColor color: DyeColor.values()) {
-    //        DYED_GAS_CANISTERS[color.ordinal()] = REGISTRATE.block(color.getSerializedName() + "_gas_canister", GasCanisterBlock::new)
-    //                .initialProperties(SharedProperties::softMetal)
-    //                .properties(p -> p.noOcclusion().forceSolidOff())
-    //                .transform(pickaxeOnly())
-    //                .blockstate((c,p) -> com.simibubi.create.foundation.data.BlockStateGen.simpleBlock(c, p, s -> p.models().getExistingFile(p.modLoc("block/gas_canisters/" + c.getName()))))
-    //                .loot((lt, block) -> lt.add(block, lt.createSingleItemTable(block)
-    //                        .apply(CopyComponentsFunction.copyComponents(
-    //                                        CopyComponentsFunction.Source.BLOCK_ENTITY)
-    //                                .include(FluidComponents.GAS_CONTENT.get()))
-    //                ))
-    //                .item(GasCanisterItem::new)
-    //                .tag(GasworksTags.GAS_CANISTERS)
-    //                .model((c,p) ->
-    //                        p.withExistingParent(c.getName(), p.modLoc("block/gas_canisters/" + c.getName())))
-    //                .properties(p -> p.stacksTo(16))
-    //                .build()
-    //                .register();
-    //    }
-    //}
+    public static final BlockEntry<PressureGaugeBlock> PRESSURE_GAUGE = REGISTRATE.block("pressure_gauge", PressureGaugeBlock::new)
+            .initialProperties(SharedProperties::stone)
+            .transform(pickaxeOnly())
+            .blockstate(BlockStateGen.northFacing("block/pressure_gauge/block"))
+            .item()
+            .model((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/pressure_gauge/item")))
+            .build()
+            .register();
 
-    public static void init() {}
+    public static void init() {
+    }
 }

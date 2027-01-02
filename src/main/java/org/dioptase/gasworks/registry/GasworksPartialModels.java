@@ -23,6 +23,8 @@ public class GasworksPartialModels {
     public static final Map<DuctTier, Map<ComponentPartials, Map<Direction, PartialModel>>> GAS_DUCT_ATTACHMENTS =
             new EnumMap<>(DuctTier.class);
 
+    public static final PartialModel THERMOMETER_NEEDLE = block("thermometer/needle");
+
     static {
         for (DuctTier tier : DuctTier.values()) {
             String prefix = tier.getSerializedName() + "_duct";

@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "face=ceiling,facing=east": {
+      "model": "create_gasworks:block/pressure_gauge/block",
+      "x": 270
+    },
+    "face=ceiling,facing=north": {
+      "model": "create_gasworks:block/pressure_gauge/block",
+      "x": 270
+    },
+    "face=ceiling,facing=south": {
+      "model": "create_gasworks:block/pressure_gauge/block",
+      "x": 270
+    },
+    "face=ceiling,facing=west": {
+      "model": "create_gasworks:block/pressure_gauge/block",
+      "x": 270
+    },
+    "face=floor,facing=east": {
+      "model": "create_gasworks:block/pressure_gauge/block",
+      "x": 90
+    },
+    "face=floor,facing=north": {
+      "model": "create_gasworks:block/pressure_gauge/block",
+      "x": 90
+    },
+    "face=floor,facing=south": {
+      "model": "create_gasworks:block/pressure_gauge/block",
+      "x": 90
+    },
+    "face=floor,facing=west": {
+      "model": "create_gasworks:block/pressure_gauge/block",
+      "x": 90
+    },
+    "face=wall,facing=east": {
+      "model": "create_gasworks:block/pressure_gauge/block",
+      "y": 270
+    },
+    "face=wall,facing=north": {
+      "model": "create_gasworks:block/pressure_gauge/block",
+      "y": 180
+    },
+    "face=wall,facing=south": {
+      "model": "create_gasworks:block/pressure_gauge/block"
+    },
+    "face=wall,facing=west": {
+      "model": "create_gasworks:block/pressure_gauge/block",
+      "y": 90
+    }
+  }
+}

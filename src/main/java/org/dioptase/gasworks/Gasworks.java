@@ -35,9 +35,6 @@ public class Gasworks {
         GasworksCreativeModeTabs.register(modEventBus);
         //GasworksDataComponents.register(modEventBus);
 
-        // Register ourselves for server and other game events we are interested in.
-        // Note that this is necessary if and only if we want *this* class (ExampleMod) to respond directly to events.
-        // Do not add this line if there are no @SubscribeEvent-annotated functions in this class, like onServerStarting() below.\n        NeoForge.EVENT_BUS.register(this);
         modContainer.registerConfig(ModConfig.Type.COMMON, GasworksConfig.SPEC);
         GasworksPackets.register();
         modEventBus.addListener(EventPriority.HIGHEST, GasworksDatagen::gatherDataHighPriority);

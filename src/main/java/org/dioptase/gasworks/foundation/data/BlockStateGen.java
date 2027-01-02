@@ -13,12 +13,15 @@ import net.minecraft.core.Direction.Axis;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.PipeBlock;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder;
 import org.apache.commons.lang3.tuple.Pair;
 import org.dioptase.gasworks.Gasworks;
 import org.dioptase.gasworks.content.logistics.gas.duct.GasDuctBlock;
+import org.dioptase.gasworks.content.logistics.gas.sensor.SensorBlock;
 
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -146,5 +149,28 @@ public class BlockStateGen {
                 .condition(propertyMap.get(rightD), right)
                 .condition(propertyMap.get(downD), down)
                 .end();
+    }
+
+    public static ModelFile.ExistingModelFile modModel(RegistrateBlockstateProvider prov, String name) {
+        return prov.models().getExistingFile(prov.modLoc(name));
+    }
+
+    public static <T extends Block> NonNullBiConsumer<DataGenContext<Block, T>, RegistrateBlockstateProvider> northFacing(String name) {
+        return (ctx, prov) -> prov.getVariantBuilder(ctx.getEntry()).forAllStates(state -> {
+            var builder = ConfiguredModel.builder();
+            builder.modelFile(modModel(prov, name));
+            switch (state.getValue(SensorBlock.FACE)) {
+                case FLOOR -> builder.rotationX(90);
+                case CEILING -> builder.rotationX(270);
+                case WALL -> {
+                    switch (state.getValue(SensorBlock.FACING)) {
+                        case NORTH -> builder.rotationY(180);
+                        case EAST -> builder.rotationY(270);
+                        case WEST -> builder.rotationY(90);
+                    }
+                }
+            }
+            return builder.build();
+        });
     }
 }
