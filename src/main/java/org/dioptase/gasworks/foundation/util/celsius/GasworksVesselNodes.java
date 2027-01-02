@@ -1,4 +1,4 @@
-package org.dioptase.gasworks.util.celsius;
+package org.dioptase.gasworks.foundation.util.celsius;
 
 import cute.ame.celsius.Fluid.Block.IFluidVesselBlock;
 import cute.ame.celsius.Fluid.BlockEntity.IFluidVesselBlockEntity;

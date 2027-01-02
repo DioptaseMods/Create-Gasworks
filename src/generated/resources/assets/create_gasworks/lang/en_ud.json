@@ -9,6 +9,9 @@
   "block.create_gasworks.pressure_gauge": "ǝbnɐ⅁ ǝɹnssǝɹԀ",
   "block.create_gasworks.thermometer": "ɹǝʇǝɯoɯɹǝɥ⟘",
   "block.create_gasworks.turbine_casing": "buısɐƆ ǝuıqɹn⟘",
+  "create_gasworks.gui.gauge.unreadable": "˙pǝʇɔǝʇǝp ǝpou oN",
+  "create_gasworks.gui.pressure_gauge.title": "ǝbnɐ⅁ ǝɹnssǝɹԀ",
+  "create_gasworks.gui.thermometer.title": "ɹǝʇǝɯoɯɹǝɥ⟘",
   "item.create_gasworks.hand_pump": "dɯnԀ puɐH",
   "item.create_gasworks.node_inspector": "ɹoʇɔǝdsuI ǝpoN",
   "tooltip.gasworks.dyeable": "ǝןqɐǝʎᗡ"

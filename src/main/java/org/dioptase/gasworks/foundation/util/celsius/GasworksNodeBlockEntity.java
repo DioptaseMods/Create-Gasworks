@@ -1,6 +1,7 @@
-package org.dioptase.gasworks.util.celsius;
+package org.dioptase.gasworks.foundation.util.celsius;
 
-import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import cute.ame.celsius.Fluid.BlockEntity.IFluidVesselBlockEntity;
 import cute.ame.celsius.Fluid.Helper.VesselNodes;
 import cute.ame.celsius.Fluid.Level.FluidLevelData;
@@ -12,12 +13,19 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-public abstract class GasworksKineticNodeBlockEntity extends KineticBlockEntity implements IFluidVesselBlockEntity {
+import java.util.List;
+
+public abstract class GasworksNodeBlockEntity extends SmartBlockEntity implements IFluidVesselBlockEntity {
+
     protected long nodeHandle = -1L;
     protected float burstPressure = 0.0f;
 
-    public GasworksKineticNodeBlockEntity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state) {
-        super(typeIn, pos, state);
+    public GasworksNodeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
+    @Override
+    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
     }
 
     @Override
@@ -28,6 +36,7 @@ public abstract class GasworksKineticNodeBlockEntity extends KineticBlockEntity 
     @Override
     public void setNodeHandle(long handle) {
         this.nodeHandle = handle;
+        setChanged();
     }
 
     @Override
@@ -38,6 +47,7 @@ public abstract class GasworksKineticNodeBlockEntity extends KineticBlockEntity 
     @Override
     public void setBurstPressure(float pressure) {
         this.burstPressure = pressure;
+        setChanged();
     }
 
     protected boolean isNodeActive() {

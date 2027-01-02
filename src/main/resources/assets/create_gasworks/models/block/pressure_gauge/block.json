@@ -3,7 +3,8 @@
 	"credit": "Made with Blockbench",
 	"parent": "block/block",
 	"textures": {
-		"1": "create_gasworks:block/pressure_gauge"
+		"1": "create_gasworks:block/pressure_gauge",
+		"particle": "create:block/industrial_iron_block"
 	},
 	"elements": [
 		{

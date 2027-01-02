@@ -3,7 +3,8 @@
 	"credit": "Made with Blockbench",
 	"parent": "block/block",
 	"textures": {
-		"1": "create_gasworks:block/thermometer"
+		"1": "create_gasworks:block/thermometer",
+		"particle": "create:block/industrial_iron_block"
 	},
 	"elements": [
 		{

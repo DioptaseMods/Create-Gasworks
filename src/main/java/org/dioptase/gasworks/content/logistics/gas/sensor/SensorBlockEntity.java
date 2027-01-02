@@ -35,6 +35,10 @@ public abstract class SensorBlockEntity extends SmartBlockEntity implements IHav
     @Override
     protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
         dialTarget = compound.getFloat("Value");
+        readable = compound.getBoolean("Readable");
+        if (readable) reading = compound.getDouble("Reading");
+        else reading = SensorReadings.UNREADABLE;
+
         super.read(compound, registries, clientPacket);
     }
 
@@ -53,18 +57,22 @@ public abstract class SensorBlockEntity extends SmartBlockEntity implements IHav
                     float normalizedTarget = (float) ((nextReading - sensor.getDialMin())/(sensor.getDialMax() - sensor.getDialMin()));
                     float nextTarget = Math.clamp(normalizedTarget, 0.0f, 1.1f);
 
-                    if (Math.abs(nextTarget - dialTarget) < DIAL_STEP) return;
+                    if (Math.abs(nextTarget - dialTarget) < DIAL_STEP) {
+                        setChanged();
+                        sendData();
+                    }
                     if (!Double.isNaN(nextReading)) {
                         setReadable(true);
                         if (nextReading != reading || nextTarget != dialTarget) {
                             this.dialTarget = nextTarget;
                             this.reading = nextReading;
-                            setChanged();
-                            sendData();
                         }
                     } else {
+                        this.reading = SensorReadings.UNREADABLE;
                         setReadable(false);
                     }
+                    setChanged();
+                    sendData();
                 }
             }
         }
@@ -73,7 +81,5 @@ public abstract class SensorBlockEntity extends SmartBlockEntity implements IHav
         dialState += (dialTarget - dialState) * .125f;
         if (dialState > 1 && level.random.nextFloat() < 1 / 2f)
             dialState -= (dialState - 1) * level.random.nextFloat();
-        setChanged();
-        sendData();
     }
 }

@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import org.dioptase.gasworks.util.celsius.GasworksNodeBlockEntity;
+import org.dioptase.gasworks.foundation.util.celsius.GasworksNodeBlockEntity;
 
 import java.util.List;
 

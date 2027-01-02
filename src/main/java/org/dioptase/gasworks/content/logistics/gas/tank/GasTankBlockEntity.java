@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import org.dioptase.gasworks.util.celsius.GasworksNodeBlockEntity;
+import org.dioptase.gasworks.foundation.util.celsius.GasworksNodeBlockEntity;
 
 public class GasTankBlockEntity extends GasworksNodeBlockEntity implements IMultiBlockEntityContainer {
 

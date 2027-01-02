@@ -9,6 +9,9 @@
   "block.create_gasworks.pressure_gauge": "Pressure Gauge",
   "block.create_gasworks.thermometer": "Thermometer",
   "block.create_gasworks.turbine_casing": "Turbine Casing",
+  "create_gasworks.gui.gauge.unreadable": "No node detected.",
+  "create_gasworks.gui.pressure_gauge.title": "Pressure Gauge",
+  "create_gasworks.gui.thermometer.title": "Thermometer",
   "item.create_gasworks.hand_pump": "Hand Pump",
   "item.create_gasworks.node_inspector": "Node Inspector",
   "tooltip.gasworks.dyeable": "Dyeable"
