@@ -6,9 +6,13 @@ import cute.ame.celsius.Fluid.Block.IFluidVesselBlock;
 import cute.ame.celsius.Fluid.Helper.VesselNodes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BannerBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -56,7 +60,21 @@ public class GasCanisterBlock extends Block implements IBE<GasCanisterBlockEntit
         if (!state.is(newState.getBlock())) {
             VesselNodes.onRemoved(level, pos, state);
         }
+
         super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    @Override
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        ItemStack stack;
+        if (blockEntity instanceof GasCanisterBlockEntity gasCanisterBlockEntity) {
+            stack = gasCanisterBlockEntity.getItem();
+        } else {
+            stack = super.getCloneItemStack(level, pos, state);
+        }
+
+        return stack;
     }
 
     @Override
