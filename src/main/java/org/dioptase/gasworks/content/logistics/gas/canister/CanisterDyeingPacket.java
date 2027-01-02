@@ -2,16 +2,18 @@ package org.dioptase.gasworks.content.logistics.gas.canister;
 
 import com.simibubi.create.foundation.networking.BlockEntityDataPacket;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.level.Level;
 import org.dioptase.gasworks.registry.GasworksPackets;
 
 public class CanisterDyeingPacket extends BlockEntityDataPacket<GasCanisterBlockEntity> {
 
     private final int color;
+
+    public CanisterDyeingPacket(GasCanisterBlockEntity blockEntity, int color) {
+        this(blockEntity.getBlockPos(), color);
+    }
 
     public CanisterDyeingPacket(BlockPos pos, int color) {
         super(pos);
@@ -26,10 +28,7 @@ public class CanisterDyeingPacket extends BlockEntityDataPacket<GasCanisterBlock
 
     @Override
     protected void handlePacket(GasCanisterBlockEntity blockEntity) {
-        Level world = Minecraft.getInstance().level;
-        if (world == null) return;
-        blockEntity.color = color;
-        world.sendBlockUpdated(pos, world.getBlockState(pos), world.getBlockState(pos), 2);
+        blockEntity.updateColor(color);
     }
 
     @Override

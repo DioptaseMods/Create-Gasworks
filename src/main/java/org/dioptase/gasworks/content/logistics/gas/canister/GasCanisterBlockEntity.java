@@ -15,8 +15,7 @@ import net.minecraft.util.FastColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BannerBlock;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -69,10 +68,18 @@ public class GasCanisterBlockEntity extends GasworksNodeBlockEntity {
     @Override
     public void setChanged() {
         if (this.getLevel() != null && !this.getLevel().isClientSide) {
-            Level level = this.getLevel();
-            CatnipServices.NETWORK.sendToClientsTrackingChunk((ServerLevel) level, level.getChunkAt(getBlockPos()).getPos(), new CanisterDyeingPacket(getBlockPos(), this.color));
+            updateColor(this.color);
         }
         super.setChanged();
+    }
+
+    public void updateColor(int color) {
+        if (!level.isClientSide && level instanceof ServerLevel serverLevel) {
+            CatnipServices.NETWORK.sendToClientsTrackingChunk(serverLevel, new ChunkPos(worldPosition), new CanisterDyeingPacket(this, this.color));
+        } else {
+            this.color = color;
+            level.sendBlockUpdated(worldPosition, level.getBlockState(worldPosition), level.getBlockState(worldPosition), 2);
+        }
     }
 
     @Override
